@@ -9,9 +9,12 @@ namespace Widgets {
 
   }
 
-  Spacing::Spacing(const int& size) {
-    this->size.x = Display::tft.width();
-    this->size.y = size;
+  void Spacing::press() {
+
+  }
+
+  Spacing::Spacing() {
+    this->size = Vector2(Display::tft.width(), 4);
   }
 
   bool Label::selectable() {
@@ -20,6 +23,10 @@ namespace Widgets {
 
   void Label::draw(const Vector2& offset, bool selected) {
     Display::drawText(text, offset.x, offset.y);
+  }
+
+  void Label::press() {
+
   }
 
   Label::Label(char* text, HorizontalAlignment horizontalAlignment) {
@@ -42,10 +49,15 @@ namespace Widgets {
     }
   }
 
-  Button::Button(char* text, HorizontalAlignment horizontalAlignment) {
+  void Button::press() {
+    functionPointer();
+  }
+
+  Button::Button(char* text, void (*functionPointer)(void), HorizontalAlignment horizontalAlignment) {
     this->horizontalAlignment = horizontalAlignment;
     this->size = Vector2(strlen(text) * 6 + 3, 8 + 3);
     this->text = text;
+    this->functionPointer = functionPointer;
   }
 
   bool TextBox::selectable() {
@@ -53,6 +65,10 @@ namespace Widgets {
   }
 
   void TextBox::draw(const Vector2& offset, bool selected) {
+
+  }
+
+  void TextBox::press() {
 
   }
 
@@ -67,6 +83,10 @@ namespace Widgets {
   }
 
   void NumericBox::draw(const Vector2& offset, bool selected) {
+
+  }
+
+  void NumericBox::press() {
 
   }
 

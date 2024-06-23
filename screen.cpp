@@ -20,7 +20,7 @@ void Screen::nextSelection() {
 }
 
 void Screen::pressSelection() {
-
+  widgets[selection]->press();
 }
 
 void Screen::draw() {

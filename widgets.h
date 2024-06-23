@@ -17,6 +17,7 @@ namespace Widgets {
       virtual bool selectable() = 0;
       
       virtual void draw(const Vector2& offset, bool selected = false) = 0;
+      virtual void press() = 0;
   };
 
   class Spacing : public Widget {
@@ -24,8 +25,9 @@ namespace Widgets {
       bool selectable();
 
       void draw(const Vector2& offset, bool selected = false);
+      void press();
 
-      Spacing(const int& size = 4);
+      Spacing();
   };
 
   class Label : public Widget {
@@ -33,6 +35,7 @@ namespace Widgets {
       bool selectable();
 
       void draw(const Vector2& offset, bool selected = false);
+      void press();
 
       Label(char* text, HorizontalAlignment horizontalAlignment = Left);
 
@@ -42,11 +45,14 @@ namespace Widgets {
 
   class Button : public Widget {
     public:
+      void (*functionPointer)(void);
+
       bool selectable();
       
       void draw(const Vector2& offset, bool selected = false);
+      void press();
 
-      Button(char* text, HorizontalAlignment horizontalAlignment = Left);
+      Button(char* text, void (*functionPointer)(void), HorizontalAlignment horizontalAlignment = Left);
 
     private:
       char* text;
@@ -57,6 +63,7 @@ namespace Widgets {
       bool selectable();
 
       void draw(const Vector2& offset, bool selected = false);
+      void press();
 
       TextBox(char* text = "", HorizontalAlignment horizontalAlignment = Left);
 
@@ -71,6 +78,7 @@ namespace Widgets {
       bool selectable();
 
       void draw(const Vector2& offset, bool selected = false);
+      void press();
 
       NumericBox(float value = 0, HorizontalAlignment horizontalAlignment = Left);
 

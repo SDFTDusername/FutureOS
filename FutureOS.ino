@@ -14,32 +14,15 @@ void setup() {
   Buttons::init();
   Display::init();
 
-  screen.addWidget(new Widgets::Label("Label 1"));
-  screen.addWidget(new Widgets::Button("Button 1"));
-  screen.addWidget(new Widgets::Button("Button 2"));
-  
-  screen.addWidget(new Widgets::Spacing());
+  screen.addWidget(new Widgets::Button("Add label", []() {
+    screen.addWidget(new Widgets::Label("Hello World!"));
+  }));
 
-  screen.addWidget(new Widgets::Label("Label 2"));
-  screen.addWidget(new Widgets::Button("Button 3"));
-  screen.addWidget(new Widgets::Button("Button 4", Widgets::Center));
-  screen.addWidget(new Widgets::Button("Button 5", Widgets::Right));
+  screen.addWidget(new Widgets::Button("Add label 2", []() {
+    screen.addWidget(new Widgets::Label("Hi World!"));
+  }));
 
-  screen.addWidget(new Widgets::Spacing());
-
-  screen.addWidget(new Widgets::Button("Button 6"));
-  screen.addWidget(new Widgets::Button("Button 7"));
-  screen.addWidget(new Widgets::Button("Button 8"));
-
-  screen.addWidget(new Widgets::Spacing());
-  screen.addWidget(new Widgets::Spacing());
-  screen.addWidget(new Widgets::Spacing());
-
-  screen.addWidget(new Widgets::Button("Button 9",  Widgets::Right));
-  screen.addWidget(new Widgets::Button("Button 10", Widgets::Right));
-  screen.addWidget(new Widgets::Button("Button 11", Widgets::Right));
-
-  screen.selection = 1;
+  screen.selection = 0;
 }
 
 bool aPressed = false;
