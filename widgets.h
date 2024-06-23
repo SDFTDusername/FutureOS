@@ -1,6 +1,7 @@
 #pragma once
 #include "vector2.h"
 #include "display.h"
+#include <string>
 
 namespace Widgets {
   enum HorizontalAlignment {
@@ -32,19 +33,20 @@ namespace Widgets {
 
   class Label : public Widget {
     public:
+      std::string text;
+
       bool selectable();
 
       void draw(const Vector2& offset, bool selected = false);
       void press();
 
-      Label(char* text, HorizontalAlignment horizontalAlignment = Left);
-
-    private:
-      char* text;
+      Label(const std::string& text, HorizontalAlignment horizontalAlignment = Left);
   };
 
   class Button : public Widget {
     public:
+      std::string text;
+
       void (*functionPointer)(void);
 
       bool selectable();
@@ -52,27 +54,24 @@ namespace Widgets {
       void draw(const Vector2& offset, bool selected = false);
       void press();
 
-      Button(char* text, void (*functionPointer)(void), HorizontalAlignment horizontalAlignment = Left);
-
-    private:
-      char* text;
+      Button(const std::string&, void (*functionPointer)(void), HorizontalAlignment horizontalAlignment = Left);
   };
 
   class TextBox : public Widget {
     public:
+      std::string text;
+
       bool selectable();
 
       void draw(const Vector2& offset, bool selected = false);
       void press();
 
-      TextBox(char* text = "", HorizontalAlignment horizontalAlignment = Left);
-
-    private:
-      char* text;
+      TextBox(const std::string& = "", HorizontalAlignment horizontalAlignment = Left);
   };
 
   class NumericBox : public Widget {
     public:
+      float value;
       bool isInteger = false;
 
       bool selectable();
@@ -81,8 +80,5 @@ namespace Widgets {
       void press();
 
       NumericBox(float value = 0, HorizontalAlignment horizontalAlignment = Left);
-
-    private:
-      float value;
   };
 }

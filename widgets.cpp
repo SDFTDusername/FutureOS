@@ -22,16 +22,16 @@ namespace Widgets {
   }
 
   void Label::draw(const Vector2& offset, bool selected) {
-    Display::drawText(text, offset.x, offset.y);
+    Display::drawText(text.c_str(), offset.x, offset.y);
   }
 
   void Label::press() {
 
   }
 
-  Label::Label(char* text, HorizontalAlignment horizontalAlignment) {
+  Label::Label(const std::string& text, HorizontalAlignment horizontalAlignment) {
     this->horizontalAlignment = horizontalAlignment;
-    this->size = Vector2(strlen(text) * 6, 8);
+    this->size = Vector2(text.length() * 6, 8);
     this->text = text;
   }
 
@@ -42,10 +42,10 @@ namespace Widgets {
   void Button::draw(const Vector2& offset, bool selected) {
     if (selected) {
       Display::tft.fillRect(offset.x, offset.y, size.x, size.y, ST77XX_WHITE);
-      Display::drawText(text, offset.x + 2, offset.y + 2, 1, ST77XX_BLACK);
+      Display::drawText(text.c_str(), offset.x + 2, offset.y + 2, 1, ST77XX_BLACK);
     } else {
       Display::tft.drawRect(offset.x, offset.y, size.x, size.y, ST77XX_WHITE);
-      Display::drawText(text, offset.x + 2, offset.y + 2, 1, ST77XX_WHITE);
+      Display::drawText(text.c_str(), offset.x + 2, offset.y + 2, 1, ST77XX_WHITE);
     }
   }
 
@@ -53,9 +53,9 @@ namespace Widgets {
     functionPointer();
   }
 
-  Button::Button(char* text, void (*functionPointer)(void), HorizontalAlignment horizontalAlignment) {
+  Button::Button(const std::string& text, void (*functionPointer)(void), HorizontalAlignment horizontalAlignment) {
     this->horizontalAlignment = horizontalAlignment;
-    this->size = Vector2(strlen(text) * 6 + 3, 8 + 3);
+    this->size = Vector2(text.length() * 6 + 3, 8 + 3);
     this->text = text;
     this->functionPointer = functionPointer;
   }
@@ -72,7 +72,7 @@ namespace Widgets {
 
   }
 
-  TextBox::TextBox(char* text, HorizontalAlignment horizontalAlignment) {
+  TextBox::TextBox(const std::string&, HorizontalAlignment horizontalAlignment) {
     this->horizontalAlignment = horizontalAlignment;
     this->size = Vector2(Display::tft.width(), 8 + 3);
     this->text = text;

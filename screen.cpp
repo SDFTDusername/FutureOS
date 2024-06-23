@@ -8,6 +8,10 @@ void Screen::removeWidget(const uint8_t& index) {
   
 }
 
+Widgets::Widget* Screen::getWidget(const uint8_t& index) {
+  return widgets[index];
+}
+
 void Screen::nextSelection() {
   uint8_t currentSelection = selection;
 

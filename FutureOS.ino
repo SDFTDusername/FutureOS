@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include "buttons.h"
 #include "screen.h"
+#include <string>
 
 #define BUZZER_PIN 14
 
@@ -8,19 +9,25 @@ double deltaTime = 0;
 
 Screen screen = Screen();
 
+int count = 0;
+
 void setup() {
   pinMode(BUZZER_PIN, OUTPUT);
 
   Buttons::init();
   Display::init();
 
-  screen.addWidget(new Widgets::Button("Add label", []() {
-    screen.addWidget(new Widgets::Label("Hello World!"));
+  screen.addWidget(new Widgets::Button("Increase", []() {
+    ++count;
+    ((Widgets::Label*)screen.getWidget(2))->text = std::to_string(count);
+  }));
+  
+  screen.addWidget(new Widgets::Button("Decrease", []() {
+    --count;
+    ((Widgets::Label*)screen.getWidget(2))->text = std::to_string(count);
   }));
 
-  screen.addWidget(new Widgets::Button("Add label 2", []() {
-    screen.addWidget(new Widgets::Label("Hi World!"));
-  }));
+  screen.addWidget(new Widgets::Label("0"));
 
   screen.selection = 0;
 }

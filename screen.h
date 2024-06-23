@@ -8,6 +8,7 @@ class Screen {
 
     void addWidget(Widgets::Widget* widget);
     void removeWidget(const uint8_t& index);
+    Widgets::Widget* getWidget(const uint8_t& index);
 
     void nextSelection();
     void pressSelection();
