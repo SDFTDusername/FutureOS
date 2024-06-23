@@ -1,6 +1,19 @@
 #include "widgets.h"
 
 namespace Widgets {
+  bool Spacing::selectable() {
+    return false;
+  }
+
+  void Spacing::draw(const Vector2& offset, bool selected) {
+
+  }
+
+  Spacing::Spacing(const int& size) {
+    this->size.x = Display::tft.width();
+    this->size.y = size;
+  }
+
   bool Label::selectable() {
     return false;
   }
@@ -33,5 +46,33 @@ namespace Widgets {
     this->horizontalAlignment = horizontalAlignment;
     this->size = Vector2(strlen(text) * 6 + 3, 8 + 3);
     this->text = text;
+  }
+
+  bool TextBox::selectable() {
+    return true;
+  }
+
+  void TextBox::draw(const Vector2& offset, bool selected) {
+
+  }
+
+  TextBox::TextBox(char* text, HorizontalAlignment horizontalAlignment) {
+    this->horizontalAlignment = horizontalAlignment;
+    this->size = Vector2(Display::tft.width(), 8 + 3);
+    this->text = text;
+  }
+
+  bool NumericBox::selectable() {
+    return true;
+  }
+
+  void NumericBox::draw(const Vector2& offset, bool selected) {
+
+  }
+
+  NumericBox::NumericBox(float value, HorizontalAlignment horizontalAlignment) {
+    this->horizontalAlignment = horizontalAlignment;
+    this->size = Vector2(Display::tft.width(), 8 + 3);
+    this->value = value;
   }
 }

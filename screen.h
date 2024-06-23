@@ -18,6 +18,6 @@ class Screen {
     ~Screen();
   
   private:
-    Widgets::Widget* widgetsArray[256];
+    Widgets::Widget* widgetsArray[32];
     Vector<Widgets::Widget*> widgets;
 };

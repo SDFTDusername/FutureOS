@@ -17,10 +17,27 @@ void setup() {
   screen.addWidget(new Widgets::Label("Label 1"));
   screen.addWidget(new Widgets::Button("Button 1"));
   screen.addWidget(new Widgets::Button("Button 2"));
+  
+  screen.addWidget(new Widgets::Spacing());
+
   screen.addWidget(new Widgets::Label("Label 2"));
   screen.addWidget(new Widgets::Button("Button 3"));
   screen.addWidget(new Widgets::Button("Button 4", Widgets::Center));
   screen.addWidget(new Widgets::Button("Button 5", Widgets::Right));
+
+  screen.addWidget(new Widgets::Spacing());
+
+  screen.addWidget(new Widgets::Button("Button 6"));
+  screen.addWidget(new Widgets::Button("Button 7"));
+  screen.addWidget(new Widgets::Button("Button 8"));
+
+  screen.addWidget(new Widgets::Spacing());
+  screen.addWidget(new Widgets::Spacing());
+  screen.addWidget(new Widgets::Spacing());
+
+  screen.addWidget(new Widgets::Button("Button 9",  Widgets::Right));
+  screen.addWidget(new Widgets::Button("Button 10", Widgets::Right));
+  screen.addWidget(new Widgets::Button("Button 11", Widgets::Right));
 
   screen.selection = 1;
 }
@@ -33,24 +50,8 @@ bool bJustPressed = false;
 
 unsigned long startTime;
 void loopStart() {
-  bool _aPressed = Buttons::a();
-  bool _bPressed = Buttons::b();
-
-  if (aPressed != _aPressed) {
-    aPressed = _aPressed;
-    if (_aPressed)
-      aJustPressed = true;
-  } else
-    aJustPressed = false;
-  
-  if (bPressed != _bPressed) {
-    bPressed = _bPressed;
-    if (_bPressed)
-      bJustPressed = true;
-  } else
-    bJustPressed = false;
-  
   startTime = millis();
+  Buttons::update();
 }
 
 void loopEnd() {
@@ -58,10 +59,10 @@ void loopEnd() {
 }
 
 void loop() {
-  if (aJustPressed)
+  if (Buttons::lsJustPressed)
     screen.nextSelection();
   
-  if (bJustPressed)
+  if (Buttons::rsJustPressed)
     screen.pressSelection();
 
   loopStart();
