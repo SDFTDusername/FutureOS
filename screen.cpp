@@ -2,10 +2,6 @@
 
 void Screen::addWidget(Widgets::Widget* widget) {
   widgets.push_back(widget);
-  
-  int y = widget->position.y + widget->size.y;
-  if (y > highestY)
-    highestY = y;
 }
 
 void Screen::removeWidget(const uint8_t& index) {
@@ -28,8 +24,27 @@ void Screen::pressSelection() {
 }
 
 void Screen::draw() {
-  for (uint8_t i = 0; i < widgets.size(); ++i)
-    widgets[i]->draw(i == selection);
+  uint16_t y = 0;
+
+  for (uint8_t i = 0; i < widgets.size(); ++i) {
+    Widgets::Widget* widget = widgets[i];
+    Vector2 offset = Vector2(0, y);
+
+    switch (widget->horizontalAlignment) {
+      case Widgets::Left:
+        offset.x = 0;
+        break;
+      case Widgets::Center:
+        offset.x = (Display::tft.width() / 2) - (widget->size.x / 2);
+        break;
+      case Widgets::Right:
+        offset.x = Display::tft.width() - widget->size.x;
+        break;
+    }
+    
+    widget->draw(offset, i == selection);
+    y += widget->size.y + 4;
+  }
 }
 
 Screen::Screen() {

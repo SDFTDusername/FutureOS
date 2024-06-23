@@ -3,23 +3,29 @@
 #include "display.h"
 
 namespace Widgets {
+  enum HorizontalAlignment {
+    Left,
+    Center,
+    Right
+  };
+
   class Widget {
     public:
-      Vector2 position = Vector2();
       Vector2 size = Vector2();
+      HorizontalAlignment horizontalAlignment = Left;
 
       virtual bool selectable() = 0;
       
-      virtual void draw(bool selected = false) = 0;
+      virtual void draw(const Vector2& offset, bool selected = false) = 0;
   };
 
   class Label : public Widget {
     public:
       bool selectable();
 
-      void draw(bool selected = false);
+      void draw(const Vector2& offset, bool selected = false);
 
-      Label(const Vector2& position, char* text);
+      Label(char* text, HorizontalAlignment horizontalAlignment = Left);
 
     private:
       char* text;
@@ -29,9 +35,9 @@ namespace Widgets {
     public:
       bool selectable();
       
-      void draw(bool selected = false);
+      void draw(const Vector2& offset, bool selected = false);
 
-      Button(const Vector2& position, char* text);
+      Button(char* text, HorizontalAlignment horizontalAlignment = Left);
 
     private:
       char* text;

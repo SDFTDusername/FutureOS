@@ -14,12 +14,13 @@ void setup() {
   Buttons::init();
   Display::init();
 
-  screen.addWidget(new Widgets::Label(Vector2(0, 0),                      "Label 1"));
-  screen.addWidget(new Widgets::Button(Vector2(0, screen.highestY + 2),   "Button 1"));
-  screen.addWidget(new Widgets::Button(Vector2(0, screen.highestY + 2),   "Button 2"));
-  screen.addWidget(new Widgets::Label(Vector2(0, screen.highestY + 2),    "Label 2"));
-  screen.addWidget(new Widgets::Button(Vector2(0, screen.highestY + 2),   "Button 3"));
-  screen.addWidget(new Widgets::Button(Vector2(50, screen.highestY + 22), "Button 4"));
+  screen.addWidget(new Widgets::Label("Label 1"));
+  screen.addWidget(new Widgets::Button("Button 1"));
+  screen.addWidget(new Widgets::Button("Button 2"));
+  screen.addWidget(new Widgets::Label("Label 2"));
+  screen.addWidget(new Widgets::Button("Button 3"));
+  screen.addWidget(new Widgets::Button("Button 4", Widgets::Center));
+  screen.addWidget(new Widgets::Button("Button 5", Widgets::Right));
 
   screen.selection = 1;
 }

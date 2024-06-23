@@ -5,12 +5,12 @@ namespace Widgets {
     return false;
   }
 
-  void Label::draw(bool selected) {
-    Display::drawText(text, position.x, position.y);
+  void Label::draw(const Vector2& offset, bool selected) {
+    Display::drawText(text, offset.x, offset.y);
   }
 
-  Label::Label(const Vector2& position, char* text) {
-    this->position = position;
+  Label::Label(char* text, HorizontalAlignment horizontalAlignment) {
+    this->horizontalAlignment = horizontalAlignment;
     this->size = Vector2(strlen(text) * 6, 8);
     this->text = text;
   }
@@ -19,18 +19,18 @@ namespace Widgets {
     return true;
   }
       
-  void Button::draw(bool selected) {
+  void Button::draw(const Vector2& offset, bool selected) {
     if (selected) {
-      Display::tft.fillRect(position.x, position.y, size.x, size.y, ST77XX_WHITE);
-      Display::drawText(text, position.x + 2, position.y + 2, 1, ST77XX_BLACK);
+      Display::tft.fillRect(offset.x, offset.y, size.x, size.y, ST77XX_WHITE);
+      Display::drawText(text, offset.x + 2, offset.y + 2, 1, ST77XX_BLACK);
     } else {
-      Display::tft.drawRect(position.x, position.y, size.x, size.y, ST77XX_WHITE);
-      Display::drawText(text, position.x + 2, position.y + 2, 1, ST77XX_WHITE);
+      Display::tft.drawRect(offset.x, offset.y, size.x, size.y, ST77XX_WHITE);
+      Display::drawText(text, offset.x + 2, offset.y + 2, 1, ST77XX_WHITE);
     }
   }
 
-  Button::Button(const Vector2& position, char* text) {
-    this->position = position;
+  Button::Button(char* text, HorizontalAlignment horizontalAlignment) {
+    this->horizontalAlignment = horizontalAlignment;
     this->size = Vector2(strlen(text) * 6 + 3, 8 + 3);
     this->text = text;
   }

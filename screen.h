@@ -5,7 +5,6 @@
 class Screen {
   public:
     uint8_t selection = 0;
-    int highestY = 0;
 
     void addWidget(Widgets::Widget* widget);
     void removeWidget(const uint8_t& index);
