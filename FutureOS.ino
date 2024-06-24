@@ -19,15 +19,15 @@ void setup() {
 
   screen.addWidget(new Widgets::Button("Increase", []() {
     ++count;
-    screen.getWidget<Widgets::Label>(2)->text = std::to_string(count);
+    screen.getWidgetByTag<Widgets::Label>("count")->text = std::to_string(count);
   }));
   
   screen.addWidget(new Widgets::Button("Decrease", []() {
     --count;
-    screen.getWidget<Widgets::Label>(2)->text = std::to_string(count);
+    screen.getWidgetByTag<Widgets::Label>("count")->text = std::to_string(count);
   }));
 
-  screen.addWidget(new Widgets::Label("0"));
+  screen.addWidget((new Widgets::Label("0"))->setTag("count"));
 
   screen.selection = 0;
 }

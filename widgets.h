@@ -15,10 +15,16 @@ namespace Widgets {
       Vector2 size = Vector2();
       HorizontalAlignment horizontalAlignment = Left;
 
+      std::string getTag();
+      Widget* setTag(std::string tag);
+
       virtual bool selectable() = 0;
       
       virtual void draw(const Vector2& offset, bool selected = false) = 0;
       virtual void press() = 0;
+    
+    protected:
+      std::string tag = "";
   };
 
   class Spacing : public Widget {

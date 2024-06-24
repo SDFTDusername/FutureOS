@@ -36,6 +36,22 @@ Widgets::Widget* Screen::getWidget(const uint8_t& index) {
   return widgets[index];
 }
 
+int16_t Screen::getWidgetIndexByTag(std::string tag) {
+  for (uint8_t i = 0; i < widgets.size(); ++i)
+    if (widgets[i]->getTag() == tag)
+      return i;
+
+  return -1;
+}
+
+Widgets::Widget* Screen::getWidgetByTag(std::string tag) {
+  for (uint8_t i = 0; i < widgets.size(); ++i)
+    if (widgets[i]->getTag() == tag)
+      return widgets[i];
+
+  return nullptr;
+}
+
 void Screen::nextSelection() {
   uint8_t currentSelection = selection;
 

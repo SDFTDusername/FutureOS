@@ -1,6 +1,7 @@
 #pragma once
 #include <Array.h>
 #include "widgets.h"
+#include <string>
 
 class Screen {
   public:
@@ -15,6 +16,11 @@ class Screen {
 
     template <typename T> inline T* getWidget(const uint8_t index) { return (T*)getWidget(index); }
     Widgets::Widget* getWidget(const uint8_t& index);
+
+    int16_t getWidgetIndexByTag(std::string tag);
+
+    template <typename T> inline T* getWidgetByTag(std::string tag) { return (T*)getWidgetByTag(tag); }
+    Widgets::Widget* getWidgetByTag(std::string tag);
 
     void nextSelection();
     void pressSelection();

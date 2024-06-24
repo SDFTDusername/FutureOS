@@ -1,6 +1,17 @@
 #include "widgets.h"
 
 namespace Widgets {
+  // Widget
+  std::string Widget::getTag() {
+    return this->tag;
+  }
+
+  Widget* Widget::setTag(std::string tag) {
+    this->tag = tag;
+    return this;
+  }
+
+  // Spacing
   bool Spacing::selectable() {
     return false;
   }
@@ -17,6 +28,7 @@ namespace Widgets {
     this->size = Vector2(Display::tft.width(), 4);
   }
 
+  // Label
   bool Label::selectable() {
     return false;
   }
@@ -35,6 +47,7 @@ namespace Widgets {
     this->text = text;
   }
 
+  // Button
   bool Button::selectable() {
     return true;
   }
@@ -60,6 +73,7 @@ namespace Widgets {
     this->functionPointer = functionPointer;
   }
 
+  // Textbox
   bool TextBox::selectable() {
     return true;
   }
@@ -78,6 +92,7 @@ namespace Widgets {
     this->text = text;
   }
 
+  // NumericBox
   bool NumericBox::selectable() {
     return true;
   }
