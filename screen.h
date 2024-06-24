@@ -1,5 +1,5 @@
 #pragma once
-#include <Vector.h>
+#include <Array.h>
 #include "widgets.h"
 
 class Screen {
@@ -7,7 +7,13 @@ class Screen {
     uint8_t selection = 0;
 
     void addWidget(Widgets::Widget* widget);
-    void removeWidget(const uint8_t& index);
+
+    bool removeWidget(Widgets::Widget* widget);
+    bool removeWidgetIndex(const uint8_t& index);
+
+    int16_t getWidgetIndex(Widgets::Widget* widget);
+
+    template <typename T> inline T* getWidget(const uint8_t index) { return (T*)getWidget(index); }
     Widgets::Widget* getWidget(const uint8_t& index);
 
     void nextSelection();
@@ -19,6 +25,5 @@ class Screen {
     ~Screen();
   
   private:
-    Widgets::Widget* widgetsArray[32];
-    Vector<Widgets::Widget*> widgets;
+    Array<Widgets::Widget*, 32> widgets;
 };

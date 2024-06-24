@@ -4,11 +4,35 @@ void Screen::addWidget(Widgets::Widget* widget) {
   widgets.push_back(widget);
 }
 
-void Screen::removeWidget(const uint8_t& index) {
+bool Screen::removeWidget(Widgets::Widget* widget) {
+  int16_t index = getWidgetIndex(widget);
+
+  if (index == -1)
+    return false;
   
+  return removeWidgetIndex(index);
+}
+
+bool Screen::removeWidgetIndex(const uint8_t& index) {
+  if (index < 0 || index >= widgets.size())
+    return false;
+  
+  widgets.remove(index);
+  return true;
+}
+
+int16_t Screen::getWidgetIndex(Widgets::Widget* widget) {
+  for (uint8_t i = 0; i < widgets.size(); ++i)
+    if (widgets[i] == widget)
+      return i;
+
+  return -1;
 }
 
 Widgets::Widget* Screen::getWidget(const uint8_t& index) {
+  if (index < 0 || index >= widgets.size())
+    return nullptr;
+  
   return widgets[index];
 }
 
@@ -52,7 +76,7 @@ void Screen::draw() {
 }
 
 Screen::Screen() {
-  widgets.setStorage(widgetsArray);
+  
 }
 
 Screen::~Screen() {
