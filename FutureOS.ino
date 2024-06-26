@@ -17,19 +17,23 @@ void setup() {
   Buttons::init();
   Display::init();
 
+  screen.addWidget(new Widgets::Label("Awesome counter!", Widgets::Center));
+  screen.addWidget(new Widgets::Spacing());
+
   screen.addWidget(new Widgets::Button("Increase", []() {
     ++count;
-    screen.getWidgetByTag<Widgets::Label>("count")->text = std::to_string(count);
+    screen.getWidgetByTag<Widgets::Label>("count")->setText(std::to_string(count));
   }));
   
   screen.addWidget(new Widgets::Button("Decrease", []() {
     --count;
-    screen.getWidgetByTag<Widgets::Label>("count")->text = std::to_string(count);
+    screen.getWidgetByTag<Widgets::Label>("count")->setText(std::to_string(count));
   }));
 
-  screen.addWidget((new Widgets::Label("0"))->setTag("count"));
+  screen.addWidget(new Widgets::Spacing());
+  screen.addWidget((new Widgets::Label("0", Widgets::Center))->setTag("count"));
 
-  screen.selection = 0;
+  screen.selection = 2;
 }
 
 bool aPressed = false;

@@ -3,7 +3,7 @@
 namespace Widgets {
   // Widget
   std::string Widget::getTag() {
-    return this->tag;
+    return tag;
   }
 
   Widget* Widget::setTag(std::string tag) {
@@ -11,47 +11,44 @@ namespace Widgets {
     return this;
   }
 
+  Widget::Widget() {
+    updateSize();
+  }
+
+  // TextWidget
+
+  std::string TextWidget::getText() {
+    return text;
+  }
+
+  TextWidget* TextWidget::setText(const std::string& text) {
+    this->text = text;
+    updateSize();
+    return this;
+  }
+
+  void TextWidget::updateSize() {
+    size = Vector2(text.length() * 6, 8);
+  }
+
   // Spacing
-  bool Spacing::selectable() {
-    return false;
-  }
 
-  void Spacing::draw(const Vector2& offset, bool selected) {
-
-  }
-
-  void Spacing::press() {
-
-  }
-
-  Spacing::Spacing() {
-    this->size = Vector2(Display::tft.width(), 4);
+  void Spacing::updateSize() {
+    size = Vector2(Display::tft.width(), 4);
   }
 
   // Label
-  bool Label::selectable() {
-    return false;
-  }
 
   void Label::draw(const Vector2& offset, bool selected) {
     Display::drawText(text.c_str(), offset.x, offset.y);
   }
 
-  void Label::press() {
-
-  }
-
   Label::Label(const std::string& text, HorizontalAlignment horizontalAlignment) {
     this->horizontalAlignment = horizontalAlignment;
-    this->size = Vector2(text.length() * 6, 8);
-    this->text = text;
+    setText(text);
   }
 
   // Button
-  bool Button::selectable() {
-    return true;
-  }
-      
   void Button::draw(const Vector2& offset, bool selected) {
     if (selected) {
       Display::tft.fillRect(offset.x, offset.y, size.x, size.y, ST77XX_WHITE);
@@ -63,16 +60,21 @@ namespace Widgets {
   }
 
   void Button::press() {
-    functionPointer();
+    if (functionPointer != nullptr)
+      functionPointer();
   }
 
-  Button::Button(const std::string& text, void (*functionPointer)(void), HorizontalAlignment horizontalAlignment) {
+  void Button::updateSize() {
+    size = Vector2(text.length() * 6 + 3, 8 + 3);
+  }
+
+  Button::Button(const std::string& text, void (*functionPointer)(void), HorizontalAlignment horizontalAlignment) : TextWidget() {
     this->horizontalAlignment = horizontalAlignment;
-    this->size = Vector2(text.length() * 6 + 3, 8 + 3);
-    this->text = text;
     this->functionPointer = functionPointer;
+    setText(text);
   }
 
+  /*
   // Textbox
   bool TextBox::selectable() {
     return true;
@@ -110,4 +112,5 @@ namespace Widgets {
     this->size = Vector2(Display::tft.width(), 8 + 3);
     this->value = value;
   }
+  */
 }

@@ -18,51 +18,55 @@ namespace Widgets {
       std::string getTag();
       Widget* setTag(std::string tag);
 
-      virtual bool selectable() = 0;
+      virtual bool selectable() { return false; }
       
-      virtual void draw(const Vector2& offset, bool selected = false) = 0;
-      virtual void press() = 0;
+      virtual void draw(const Vector2& offset, bool selected = false) {}
+      virtual void press() {}
+
+      Widget();
     
     protected:
       std::string tag = "";
+      virtual void updateSize() {}
+  };
+
+  class TextWidget : public Widget {
+    public:
+      std::string getText();
+      TextWidget* setText(const std::string& text);
+
+    protected:
+      std::string text = "";
+      void updateSize();
   };
 
   class Spacing : public Widget {
-    public:
-      bool selectable();
-
-      void draw(const Vector2& offset, bool selected = false);
-      void press();
-
-      Spacing();
+    protected:
+      void updateSize();
   };
 
-  class Label : public Widget {
+  class Label : public TextWidget {
     public:
-      std::string text;
-
-      bool selectable();
-
       void draw(const Vector2& offset, bool selected = false);
-      void press();
-
       Label(const std::string& text, HorizontalAlignment horizontalAlignment = Left);
   };
 
-  class Button : public Widget {
+  class Button : public TextWidget {
     public:
-      std::string text;
+      void (*functionPointer)(void) = nullptr;
 
-      void (*functionPointer)(void);
-
-      bool selectable();
+      bool selectable() { return true; }
       
       void draw(const Vector2& offset, bool selected = false);
       void press();
 
-      Button(const std::string&, void (*functionPointer)(void), HorizontalAlignment horizontalAlignment = Left);
+      Button(const std::string&, void (*functionPointer)(void) = nullptr, HorizontalAlignment horizontalAlignment = Left);
+    
+    protected:
+      void updateSize();
   };
 
+  /*
   class TextBox : public Widget {
     public:
       std::string text;
@@ -87,4 +91,5 @@ namespace Widgets {
 
       NumericBox(float value = 0, HorizontalAlignment horizontalAlignment = Left);
   };
+  */
 }
