@@ -17,7 +17,9 @@ bool Screen::removeWidgetIndex(const uint8_t& index) {
   if (index < 0 || index >= widgets.size())
     return false;
   
+  delete widgets[index];
   widgets.remove(index);
+  
   return true;
 }
 
