@@ -1,6 +1,6 @@
 #include <Arduino.h>
 #include "buttons.h"
-#include "screen.h"
+#include "gui.h"
 #include <string>
 
 #define BUZZER_PIN 14
@@ -17,7 +17,7 @@ void setup() {
   Buttons::init();
   Display::init();
 
-  screen.addWidget(new Widgets::Label("Awesome counter!", Widgets::Center));
+  screen.addWidget(new Widgets::Label("Awesome counter!", Widgets::CENTER));
   screen.addWidget(new Widgets::Spacing());
 
   screen.addWidget(new Widgets::Button("Increase", []() {
@@ -31,7 +31,8 @@ void setup() {
   }));
 
   screen.addWidget(new Widgets::Spacing());
-  screen.addWidget((new Widgets::Label("0", Widgets::Center))->setTag("count"));
+  screen.addWidget((new Widgets::Label("0", Widgets::CENTER))->setTag("count"));
+  screen.addWidget(new Widgets::Spacing());
 
   screen.selection = 2;
 }

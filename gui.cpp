@@ -1,0 +1,314 @@
+#include "gui.h"
+
+void Screen::addWidget(Widgets::Widget* widget) {
+  widgets.push_back(widget);
+}
+
+bool Screen::removeWidget(Widgets::Widget* widget) {
+  int16_t index = getWidgetIndex(widget);
+
+  if (index == -1)
+    return false;
+  
+  return removeWidgetIndex(index);
+}
+
+bool Screen::removeWidgetIndex(const uint8_t& index) {
+  if (index < 0 || index >= widgets.size())
+    return false;
+  
+  widgets.remove(index);
+  return true;
+}
+
+int16_t Screen::getWidgetIndex(Widgets::Widget* widget) {
+  for (uint8_t i = 0; i < widgets.size(); ++i)
+    if (widgets[i] == widget)
+      return i;
+
+  return -1;
+}
+
+Widgets::Widget* Screen::getWidget(const uint8_t& index) {
+  if (index < 0 || index >= widgets.size())
+    return nullptr;
+  
+  return widgets[index];
+}
+
+int16_t Screen::getWidgetIndexByTag(std::string tag) {
+  for (uint8_t i = 0; i < widgets.size(); ++i)
+    if (widgets[i]->getTag() == tag)
+      return i;
+
+  return -1;
+}
+
+Widgets::Widget* Screen::getWidgetByTag(std::string tag) {
+  for (uint8_t i = 0; i < widgets.size(); ++i)
+    if (widgets[i]->getTag() == tag)
+      return widgets[i];
+
+  return nullptr;
+}
+
+uint8_t Screen::getWidgetCount() {
+  return widgets.size();
+}
+
+void Screen::nextSelection() {
+  uint8_t currentSelection = selection;
+
+  do {
+    selection = (selection + 1) % widgets.size();
+
+    if (selection == currentSelection)
+      break;
+  } while (!widgets[selection]->selectable());
+}
+
+void Screen::pressSelection() {
+  widgets[selection]->press(this);
+}
+
+void Screen::draw() {
+  uint16_t y = 0;
+
+  for (uint8_t i = 0; i < widgets.size(); ++i) {
+    Widgets::Widget* widget = widgets[i];
+    Vector2 offset = Vector2(0, y);
+
+    switch (widget->horizontalAlignment) {
+      case Widgets::LEFT:
+        offset.x = 0;
+        break;
+      case Widgets::CENTER:
+        offset.x = (Display::tft.width() / 2) - (widget->size.x / 2);
+        break;
+      case Widgets::RIGHT:
+        offset.x = Display::tft.width() - widget->size.x;
+        break;
+    }
+    
+    widget->draw(offset, i == selection);
+    y += widget->size.y + 2;
+  }
+}
+
+Screen::Screen() {
+  
+}
+
+Screen::~Screen() {
+  for (uint8_t i = 0; i < widgets.size(); ++i)
+    delete widgets[i];
+}
+
+namespace Widgets {
+  // Widget
+  std::string Widget::getTag() {
+    return tag;
+  }
+
+  Widget* Widget::setTag(std::string tag) {
+    this->tag = tag;
+    return this;
+  }
+
+  Widget::Widget() {
+    updateSize();
+  }
+
+  // TextWidget
+
+  std::string TextWidget::getText() {
+    return text;
+  }
+
+  TextWidget* TextWidget::setText(const std::string& text) {
+    this->text = text;
+    updateSize();
+    return this;
+  }
+
+  void TextWidget::updateSize() {
+    size = Vector2(text.length() * 6, 8);
+  }
+
+  // Spacing
+
+  void Spacing::updateSize() {
+    size = Vector2(Display::tft.width(), 6);
+  }
+
+  // Label
+
+  void Label::draw(const Vector2& offset, bool selected) {
+    Display::drawText(text.c_str(), offset.x, offset.y);
+  }
+
+  Label::Label(const std::string& text, HorizontalAlignment horizontalAlignment) {
+    this->horizontalAlignment = horizontalAlignment;
+    setText(text);
+  }
+
+  // Button
+  void Button::draw(const Vector2& offset, bool selected) {
+    if (selected) {
+      Display::tft.fillRect(offset.x, offset.y, size.x, size.y, ST77XX_WHITE);
+      Display::drawText(text.c_str(), offset.x + 2, offset.y + 2, 1, ST77XX_BLACK);
+    } else {
+      Display::tft.drawRect(offset.x, offset.y, size.x, size.y, ST77XX_WHITE);
+      Display::drawText(text.c_str(), offset.x + 2, offset.y + 2, 1, ST77XX_WHITE);
+    }
+  }
+
+  void Button::press(::Screen* screen) {
+    if (functionPointer != nullptr)
+      functionPointer();
+  }
+
+  void Button::updateSize() {
+    size = Vector2(text.length() * 6 + 3, 8 + 3);
+  }
+
+  Button::Button(const std::string& text, void (*functionPointer)(void), HorizontalAlignment horizontalAlignment) : TextWidget() {
+    this->horizontalAlignment = horizontalAlignment;
+    this->functionPointer = functionPointer;
+    setText(text);
+  }
+
+  // CheckBox
+
+  bool CheckBox::getChecked() {
+    return checked;
+  }
+
+  CheckBox* CheckBox::setChecked(bool checked) {
+    this->checked = checked;
+    return this;
+  }
+
+  void CheckBox::draw(const Vector2& offset, bool selected) {
+    Display::tft.drawRect(offset.x + 2, offset.y + 2, 8, 8, ST77XX_WHITE); // Box
+
+    if (checked)
+      Display::tft.fillRect(offset.x + 4, offset.y + 4, 4, 4, ST77XX_WHITE); // Check
+
+    if (selected)
+      Display::tft.drawRect(offset.x, offset.y, size.x, size.y, ST77XX_WHITE); // Selection outline
+    
+    Display::drawText(text.c_str(), offset.x + 14, offset.y + 3, 1, ST77XX_WHITE); // Text
+  }
+
+  void CheckBox::press(Screen* screen) {
+    setChecked(!getChecked());
+  }
+
+  void CheckBox::updateSize() {
+    size = Vector2(text.length() * 6 + 15, 8 + 4);
+  }
+
+  CheckBox::CheckBox(const std::string& text, HorizontalAlignment horizontalAlignment) {
+    this->horizontalAlignment = horizontalAlignment;
+    setChecked(false);
+    setText(text);
+  }
+
+  // RadioButton
+
+  bool RadioButton::getChecked() {
+    return checked;
+  }
+
+  RadioButton* RadioButton::setChecked(bool checked) {
+    this->checked = checked;
+    return this;
+  }
+
+  uint8_t RadioButton::getGroup() {
+    return group;
+  }
+
+  RadioButton* RadioButton::setGroup(uint8_t group) {
+    this->group = group;
+    return this;
+  }
+
+  void RadioButton::draw(const Vector2& offset, bool selected) {
+    Display::tft.drawXBitmap(offset.x + 2, offset.y + 2, radio_button_bits, radio_button_width, radio_button_height, ST77XX_WHITE); // Circle
+
+    if (checked)
+      Display::tft.drawXBitmap(offset.x + 2, offset.y + 2, radio_button_check_bits, radio_button_check_width, radio_button_check_height, ST77XX_WHITE); // Check
+
+    if (selected)
+      Display::tft.drawRect(offset.x, offset.y, size.x, size.y, ST77XX_WHITE); // Selection outline
+    
+    Display::drawText(text.c_str(), offset.x + 14, offset.y + 3, 1, ST77XX_WHITE); // Text
+  }
+
+  void RadioButton::press(::Screen* screen) {
+    if (screen == nullptr)
+      return;
+
+    for (uint8_t i = 0; i < screen->getWidgetCount(); ++i) {
+      Widget* widget = screen->getWidget(i);
+      if (widget->getType() == RADIO_BUTTON) {
+        RadioButton* radioButton = (RadioButton*)widget;
+        if (radioButton->group == group)
+          radioButton->setChecked(widget == this);
+      }
+    }
+  }
+
+  void RadioButton::updateSize() {
+    size = Vector2(text.length() * 6 + 15, 8 + 4);
+  }
+
+  RadioButton::RadioButton(const std::string& text, uint8_t group, HorizontalAlignment horizontalAlignment) {
+    this->horizontalAlignment = horizontalAlignment;
+    setChecked(false);
+    setGroup(group);
+    setText(text);
+  }
+
+  /*
+  // Textbox
+  bool TextBox::selectable() {
+    return true;
+  }
+
+  void TextBox::draw(const Vector2& offset, bool selected) {
+
+  }
+
+  void TextBox::press() {
+
+  }
+
+  TextBox::TextBox(const std::string&, HorizontalAlignment horizontalAlignment) {
+    this->horizontalAlignment = horizontalAlignment;
+    this->size = Vector2(Display::tft.width(), 8 + 3);
+    this->text = text;
+  }
+
+  // NumericBox
+  bool NumericBox::selectable() {
+    return true;
+  }
+
+  void NumericBox::draw(const Vector2& offset, bool selected) {
+
+  }
+
+  void NumericBox::press() {
+
+  }
+
+  NumericBox::NumericBox(float value, HorizontalAlignment horizontalAlignment) {
+    this->horizontalAlignment = horizontalAlignment;
+    this->size = Vector2(Display::tft.width(), 8 + 3);
+    this->value = value;
+  }
+  */
+}
