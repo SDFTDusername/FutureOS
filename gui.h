@@ -29,6 +29,7 @@ class Screen {
     Widgets::Widget* getWidgetByTag(std::string tag);
 
     uint8_t getWidgetCount();
+    void clearWidgets();
 
     void nextSelection();
     void pressSelection();

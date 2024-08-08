@@ -19,7 +19,7 @@ bool Screen::removeWidgetIndex(const uint8_t& index) {
   
   delete widgets[index];
   widgets.remove(index);
-  
+
   return true;
 }
 
@@ -56,6 +56,13 @@ Widgets::Widget* Screen::getWidgetByTag(std::string tag) {
 
 uint8_t Screen::getWidgetCount() {
   return widgets.size();
+}
+
+void Screen::clearWidgets() {
+  for (uint8_t i = 0; i < widgets.size(); ++i)
+    delete widgets[i];
+  
+  widgets.clear();
 }
 
 void Screen::nextSelection() {
