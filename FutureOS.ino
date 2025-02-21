@@ -1,15 +1,22 @@
 #include <Arduino.h>
+#include <string>
 #include "buttons.h"
 #include "gui.h"
-#include <string>
 
 #define BUZZER_PIN 14
 
 Screen screen = Screen();
 
-
 double deltaTime = 0;
 int count = 0;
+
+bool aPressed = false;
+bool bPressed = false;
+
+bool aJustPressed = false;
+bool bJustPressed = false;
+
+unsigned long startTime;
 
 void setup() {
   pinMode(BUZZER_PIN, OUTPUT);
@@ -23,11 +30,15 @@ void setup() {
   screen.addWidget(new Widgets::Button("Increase", []() {
     ++count;
     screen.getWidgetByTag<Widgets::Label>("count")->setText(std::to_string(count));
+
+    tone(BUZZER_PIN, 2000, 100);
   }));
   
   screen.addWidget(new Widgets::Button("Decrease", []() {
     --count;
     screen.getWidgetByTag<Widgets::Label>("count")->setText(std::to_string(count));
+
+    tone(BUZZER_PIN, 1000, 100);
   }));
 
   screen.addWidget(new Widgets::Spacing());
@@ -37,13 +48,6 @@ void setup() {
   screen.selection = 2;
 }
 
-bool aPressed = false;
-bool bPressed = false;
-
-bool aJustPressed = false;
-bool bJustPressed = false;
-
-unsigned long startTime;
 void loopStart() {
   startTime = millis();
   Buttons::update();
