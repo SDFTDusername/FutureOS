@@ -49,6 +49,8 @@ namespace Buttons {
 
   extern bool optionsJustPressed;
 
+  extern bool useExtension;
+
   bool ls();
   bool rs();
 
@@ -66,6 +68,6 @@ namespace Buttons {
 
   void _updateButton(bool& pressed, bool& justPressed);
 
-  void init();
+  void init(bool extensionConnected = false);
   void update();
 }

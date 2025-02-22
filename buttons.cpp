@@ -33,6 +33,8 @@ namespace Buttons {
   
   bool optionsJustPressed = false;
 
+  bool useExtension;
+
   bool ls() { return digitalRead(PIN_BTN_LS) == LOW; }
   bool rs() { return digitalRead(PIN_BTN_RS) == LOW; }
 
@@ -57,41 +59,43 @@ namespace Buttons {
       justPressed = false;
   }
 
-  void init() {
+  void init(bool extensionPlugged) {
+    useExtension = extensionPlugged;
+    
     pinMode(PIN_BTN_LS, INPUT);
     pinMode(PIN_BTN_RS, INPUT);
 
-    /*
-    pinMode(PIN_BTN_UP,    INPUT);
-    pinMode(PIN_BTN_DOWN,  INPUT);
-    pinMode(PIN_BTN_LEFT,  INPUT);
-    pinMode(PIN_BTN_RIGHT, INPUT);
-    
-    pinMode(PIN_BTN_A, INPUT);
-    pinMode(PIN_BTN_B, INPUT);
-    pinMode(PIN_BTN_X, INPUT);
-    pinMode(PIN_BTN_Y, INPUT);
-    
-    pinMode(PIN_BTN_OPTIONS, INPUT);
-    */
+    if (useExtension) {
+      pinMode(PIN_BTN_UP,    INPUT);
+      pinMode(PIN_BTN_DOWN,  INPUT);
+      pinMode(PIN_BTN_LEFT,  INPUT);
+      pinMode(PIN_BTN_RIGHT, INPUT);
+      
+      pinMode(PIN_BTN_A, INPUT);
+      pinMode(PIN_BTN_B, INPUT);
+      pinMode(PIN_BTN_X, INPUT);
+      pinMode(PIN_BTN_Y, INPUT);
+      
+      pinMode(PIN_BTN_OPTIONS, INPUT);
+    }
   }
 
   void update() {
     _updateButton(lsPressed, lsJustPressed, ls());
     _updateButton(rsPressed, rsJustPressed, rs());
     
-    /*
-    _updateButton(leftPressed,  leftJustPressed,  left());
-    _updateButton(rightPressed, rightJustPressed, right());
-    _updateButton(upPressed,    upJustPressed,    up());
-    _updateButton(downPressed,  downJustPressed,  down());
-    
-    _updateButton(aPressed, aJustPressed, a());
-    _updateButton(bPressed, bJustPressed, b());
-    _updateButton(xPressed, xJustPressed, x());
-    _updateButton(yPressed, yJustPressed, y());
-    
-    _updateButton(optionsPressed, optionsJustPressed, options());
-    */
+    if (useExtension) {
+      _updateButton(leftPressed,  leftJustPressed,  left());
+      _updateButton(rightPressed, rightJustPressed, right());
+      _updateButton(upPressed,    upJustPressed,    up());
+      _updateButton(downPressed,  downJustPressed,  down());
+      
+      _updateButton(aPressed, aJustPressed, a());
+      _updateButton(bPressed, bJustPressed, b());
+      _updateButton(xPressed, xJustPressed, x());
+      _updateButton(yPressed, yJustPressed, y());
+      
+      _updateButton(optionsPressed, optionsJustPressed, options());
+    }
   }
 }
