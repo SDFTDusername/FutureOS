@@ -61,6 +61,9 @@ class Screen {
     double targetScroll = 0;
 
     void selectionChanged();
+
+    void updateTargetScroll();
+    void updateScroll(double deltaTime);
 };
 
 namespace Widgets {

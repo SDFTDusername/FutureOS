@@ -2,6 +2,7 @@
 
 void Screen::addWidget(Widgets::Widget* widget) {
   widgets.push_back(widget);
+  updateTargetScroll();
 }
 
 bool Screen::removeWidget(Widgets::Widget* widget) {
@@ -10,6 +11,7 @@ bool Screen::removeWidget(Widgets::Widget* widget) {
   if (index == -1)
     return false;
   
+  updateTargetScroll();
   return removeWidgetIndex(index);
 }
 
@@ -19,6 +21,8 @@ bool Screen::removeWidgetIndex(const uint8_t& index) {
   
   delete widgets[index];
   widgets.remove(index);
+  
+  updateTargetScroll();
 
   return true;
 }
@@ -63,6 +67,7 @@ void Screen::clearWidgets() {
     delete widgets[i];
   
   widgets.clear();
+  updateTargetScroll();
 }
 
 uint8_t Screen::getSelection() {
@@ -117,17 +122,7 @@ int Screen::getScroll() {
 }
 
 void Screen::update(double deltaTime) {
-  double speed = std::abs(targetScroll - oldScroll) * 2;
-
-  if (scroll > targetScroll) {
-    scroll -= deltaTime * speed;
-    if (scroll < targetScroll)
-      scroll = targetScroll;
-  } else if (scroll < targetScroll) {
-    scroll += deltaTime * speed;
-    if (scroll > targetScroll)
-      scroll = targetScroll;
-  }
+  updateScroll(deltaTime);
 }
 
 void Screen::draw() {
@@ -158,32 +153,52 @@ void Screen::draw() {
 }
 
 void Screen::selectionChanged() {
+  updateTargetScroll();
+}
+
+void Screen::updateTargetScroll() {
   if (scroll == targetScroll)
     oldScroll = scroll;
-
-  uint16_t fullY = 0;
-  for (uint8_t i = 0; i < widgets.size(); ++i)
-    fullY += widgets[i]->size.y + 2;
-  fullY -= 2;
-
-  int16_t startY = -20;
-  for (uint8_t i = 0; i < selection; ++i)
-    startY += widgets[i]->size.y + 2;
-  if (startY < 0) startY = 0;
   
-  int16_t endY = 20;
-  for (uint8_t i = 0; i < std::min((size_t)selection + 1, widgets.size()); ++i)
-    endY += widgets[i]->size.y + 2;
-  endY -= 2;
-  if (endY > fullY) endY = fullY;
-  endY -= Display::tft.height();
+  int16_t startY;
+  int16_t endY;
+
+  size_t widgetsSize = widgets.size();
+  size_t endYIndex = std::min((size_t)selection + 1, widgetsSize);
+
+  int16_t y = 0;
+  for (size_t i = 0; i < widgetsSize; ++i) {
+    if (i == selection)
+      startY = std::max(0, y - 20);
+    
+    if (i == endYIndex)
+      endY = y - 2 + 20;
+
+    y += widgets[i]->size.y + 2;
+  }
+
+  endY = std::min<int16_t>(endY, y - 2) - Display::tft.height();
 
   if (targetScroll > startY) targetScroll = startY;
-  if (targetScroll < endY) targetScroll = endY;
+  else if (targetScroll < endY) targetScroll = endY;
+}
+
+void Screen::updateScroll(double deltaTime) {
+  double speed = std::abs(targetScroll - oldScroll) * 2;
+
+  if (scroll > targetScroll) {
+    scroll -= deltaTime * speed;
+    if (scroll < targetScroll)
+      scroll = targetScroll;
+  } else if (scroll < targetScroll) {
+    scroll += deltaTime * speed;
+    if (scroll > targetScroll)
+      scroll = targetScroll;
+  }
 }
 
 Screen::Screen() {
-  
+  updateTargetScroll();
 }
 
 Screen::~Screen() {
