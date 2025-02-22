@@ -6,6 +6,7 @@
 #include "display.h"
 #include "vector2.h"
 #include "bitmaps.h"
+#include "utils.h"
 
 namespace Widgets {
   class Widget;
@@ -35,6 +36,8 @@ class Screen {
     void setSelection(uint8_t selection);
 
     void nextSelection();
+    void previousSelection();
+
     void pressSelection();
 
     double getTargetScroll();

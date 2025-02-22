@@ -40,10 +40,9 @@ void loopEnd() {
 void loop() {
   loopStart();
   
-  if (Buttons::released[BUTTON_LS])
+  if (Buttons::pressed[BUTTON_LS])
     screen.nextSelection();
-  
-  if (Buttons::released[BUTTON_RS])
+  if (Buttons::pressed[BUTTON_RS])
     screen.pressSelection();
 
   screen.update(deltaTime);

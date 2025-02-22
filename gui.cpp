@@ -87,6 +87,19 @@ void Screen::nextSelection() {
   selectionChanged();
 }
 
+void Screen::previousSelection() {
+  uint8_t currentSelection = selection;
+
+  do {
+    selection = mod(selection - 1, widgets.size());
+
+    if (selection == currentSelection)
+      break;
+  } while (!widgets[selection]->selectable());
+
+  selectionChanged();
+}
+
 void Screen::pressSelection() {
   widgets[selection]->press(this);
 }
