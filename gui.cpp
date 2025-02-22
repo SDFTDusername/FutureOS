@@ -158,7 +158,8 @@ void Screen::draw() {
 }
 
 void Screen::selectionChanged() {
-  oldScroll = scroll;
+  if (scroll == targetScroll)
+    oldScroll = scroll;
 
   uint16_t fullY = 0;
   for (uint8_t i = 0; i < widgets.size(); ++i)
