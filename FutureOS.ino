@@ -60,9 +60,6 @@ void loop() {
   if (Buttons::released[BUTTON_RS])
     screen.pressSelection();
 
-  Display::tft.fillScreen(ST77XX_BLACK);
   screen.draw();
-  Display::tft.display();
-
   loopEnd();
 }

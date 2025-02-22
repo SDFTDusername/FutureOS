@@ -81,6 +81,7 @@ void Screen::pressSelection() {
 }
 
 void Screen::draw() {
+  Display::tft.fillScreen(ST77XX_BLACK);
   uint16_t y = 0;
 
   for (uint8_t i = 0; i < widgets.size(); ++i) {
@@ -102,6 +103,8 @@ void Screen::draw() {
     widget->draw(offset, i == selection);
     y += widget->size.y + 2;
   }
+  
+  Display::tft.display();
 }
 
 Screen::Screen() {
