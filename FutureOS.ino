@@ -40,10 +40,15 @@ void loopEnd() {
 void loop() {
   loopStart();
   
-  if (Buttons::pressed[BUTTON_LS])
+  if (Buttons::pressed[BUTTON_LS]) {
     screen.nextSelection();
-  if (Buttons::pressed[BUTTON_RS])
+    Buzzer::play(1000, 100);
+  }
+
+  if (Buttons::pressed[BUTTON_RS]) {
     screen.pressSelection();
+    Buzzer::play(2000, 100);
+  }
 
   screen.update(deltaTime);
   screen.draw();
