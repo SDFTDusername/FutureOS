@@ -1,26 +1,18 @@
 #include <Arduino.h>
 #include <string>
+#include "buzzer.h"
 #include "buttons.h"
 #include "gui.h"
-
-#define BUZZER_PIN 14
 
 Screen screen = Screen();
 
 double deltaTime = 0;
 int count = 0;
 
-bool aPressed = false;
-bool bPressed = false;
-
-bool aJustPressed = false;
-bool bJustPressed = false;
-
 unsigned long startTime;
 
 void setup() {
-  pinMode(BUZZER_PIN, OUTPUT);
-
+  Buzzer::init();
   Buttons::init();
   Display::init();
 
@@ -31,14 +23,14 @@ void setup() {
     ++count;
     screen.getWidgetByTag<Widgets::Label>("count")->setText(std::to_string(count));
 
-    tone(BUZZER_PIN, 2000, 100);
+    Buzzer::play(2000, 100);
   }));
   
   screen.addWidget(new Widgets::Button("Decrease", []() {
     --count;
     screen.getWidgetByTag<Widgets::Label>("count")->setText(std::to_string(count));
 
-    tone(BUZZER_PIN, 1000, 100);
+    Buzzer::play(1000, 100);
   }));
 
   screen.addWidget(new Widgets::Spacing());
@@ -50,6 +42,8 @@ void setup() {
 
 void loopStart() {
   startTime = millis();
+
+  Buzzer::update();
   Buttons::update();
 }
 
@@ -58,13 +52,13 @@ void loopEnd() {
 }
 
 void loop() {
+  loopStart();
+  
   if (Buttons::lsJustPressed)
     screen.nextSelection();
   
   if (Buttons::rsJustPressed)
     screen.pressSelection();
-
-  loopStart();
 
   Display::tft.fillScreen(ST77XX_BLACK);
   screen.draw();
