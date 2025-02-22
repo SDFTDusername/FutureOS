@@ -65,6 +65,15 @@ void Screen::clearWidgets() {
   widgets.clear();
 }
 
+uint8_t Screen::getSelection() {
+  return selection;
+}
+
+void Screen::setSelection(uint8_t selection) {
+  this->selection = selection;
+  selectionChanged();
+}
+
 void Screen::nextSelection() {
   uint8_t currentSelection = selection;
 
@@ -74,10 +83,38 @@ void Screen::nextSelection() {
     if (selection == currentSelection)
       break;
   } while (!widgets[selection]->selectable());
+
+  selectionChanged();
 }
 
 void Screen::pressSelection() {
   widgets[selection]->press(this);
+}
+
+double Screen::getTargetScroll() {
+  return targetScroll;
+}
+
+void Screen::setTargetScroll(double targetScroll) {
+  this->targetScroll = targetScroll;
+}
+
+int Screen::getScroll() {
+  return (int)(scroll + 0.5 - (scroll < 0));
+}
+
+void Screen::update(double deltaTime) {
+  double speed = std::abs(targetScroll - oldScroll) * 2;
+
+  if (scroll > targetScroll) {
+    scroll -= deltaTime * speed;
+    if (scroll < targetScroll)
+      scroll = targetScroll;
+  } else if (scroll < targetScroll) {
+    scroll += deltaTime * speed;
+    if (scroll > targetScroll)
+      scroll = targetScroll;
+  }
 }
 
 void Screen::draw() {
@@ -86,7 +123,7 @@ void Screen::draw() {
 
   for (uint8_t i = 0; i < widgets.size(); ++i) {
     Widgets::Widget* widget = widgets[i];
-    Vector2 offset = Vector2(0, y);
+    Vector2 offset = Vector2(0, y - getScroll());
 
     switch (widget->horizontalAlignment) {
       case Widgets::LEFT:
@@ -105,6 +142,30 @@ void Screen::draw() {
   }
   
   Display::tft.display();
+}
+
+void Screen::selectionChanged() {
+  oldScroll = scroll;
+
+  uint16_t fullY = 0;
+  for (uint8_t i = 0; i < widgets.size(); ++i)
+    fullY += widgets[i]->size.y + 2;
+  fullY -= 2;
+
+  int16_t startY = -20;
+  for (uint8_t i = 0; i < selection; ++i)
+    startY += widgets[i]->size.y + 2;
+  if (startY < 0) startY = 0;
+  
+  int16_t endY = 20;
+  for (uint8_t i = 0; i < std::min((size_t)selection + 1, widgets.size()); ++i)
+    endY += widgets[i]->size.y + 2;
+  endY -= 2;
+  if (endY > fullY) endY = fullY;
+  endY -= Display::tft.height();
+
+  if (targetScroll > startY) targetScroll = startY;
+  if (targetScroll < endY) targetScroll = endY;
 }
 
 Screen::Screen() {

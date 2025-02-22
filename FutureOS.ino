@@ -16,28 +16,14 @@ void setup() {
   Buttons::init();
   Display::init();
 
-  screen.addWidget(new Widgets::Label("Awesome counter!", Widgets::CENTER));
-  screen.addWidget(new Widgets::Spacing());
-
-  screen.addWidget(new Widgets::Button("Increase", []() {
-    ++count;
-    screen.getWidgetByTag<Widgets::Label>("count")->setText(std::to_string(count));
-
-    Buzzer::play(2000, 100);
-  }));
-  
-  screen.addWidget(new Widgets::Button("Decrease", []() {
-    --count;
-    screen.getWidgetByTag<Widgets::Label>("count")->setText(std::to_string(count));
-
-    Buzzer::play(1000, 100);
-  }));
+  screen.addWidget(new Widgets::CheckBox("CheckBox1"));
+  screen.addWidget(new Widgets::CheckBox("CheckBox2"));
+  screen.addWidget(new Widgets::CheckBox("CheckBox3"));
 
   screen.addWidget(new Widgets::Spacing());
-  screen.addWidget((new Widgets::Label("0", Widgets::CENTER))->setTag("count"));
-  screen.addWidget(new Widgets::Spacing());
 
-  screen.selection = 2;
+  for (int i = 0; i < 10; ++i)
+    screen.addWidget(new Widgets::RadioButton("RadioButton" + std::to_string(i), 0));
 }
 
 void loopStart() {
@@ -60,6 +46,8 @@ void loop() {
   if (Buttons::released[BUTTON_RS])
     screen.pressSelection();
 
+  screen.update(deltaTime);
   screen.draw();
+
   loopEnd();
 }

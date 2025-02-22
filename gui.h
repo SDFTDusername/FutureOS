@@ -1,9 +1,11 @@
 #pragma once
 #include <string>
+#include <cmath>
+#include <algorithm>
+#include <Array.h>
 #include "display.h"
 #include "vector2.h"
 #include "bitmaps.h"
-#include <Array.h>
 
 namespace Widgets {
   class Widget;
@@ -11,8 +13,6 @@ namespace Widgets {
 
 class Screen {
   public:
-    uint8_t selection = 0;
-
     void addWidget(Widgets::Widget* widget);
 
     bool removeWidget(Widgets::Widget* widget);
@@ -31,9 +31,18 @@ class Screen {
     uint8_t getWidgetCount();
     void clearWidgets();
 
+    uint8_t getSelection();
+    void setSelection(uint8_t selection);
+
     void nextSelection();
     void pressSelection();
 
+    double getTargetScroll();
+    void setTargetScroll(double targetScroll);
+
+    int getScroll();
+
+    void update(double deltaTime);
     void draw();
 
     Screen();
@@ -41,6 +50,14 @@ class Screen {
   
   private:
     Array<Widgets::Widget*, 32> widgets;
+
+    uint8_t selection = 0;
+
+    double scroll = 0;
+    double oldScroll = 0;
+    double targetScroll = 0;
+
+    void selectionChanged();
 };
 
 namespace Widgets {
@@ -156,7 +173,7 @@ namespace Widgets {
       void draw(const Vector2& offset, bool selected = false);
       void press(::Screen* screen = nullptr);
 
-      RadioButton(const std::string& text, uint8_t group = 0, HorizontalAlignment horizontalAlignment = LEFT);
+      RadioButton(const std::string& text, uint8_t group, HorizontalAlignment horizontalAlignment = LEFT);
     
     protected:
       void updateSize();
