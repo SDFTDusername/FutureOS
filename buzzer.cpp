@@ -1,13 +1,15 @@
 #include "buzzer.h"
 
 namespace Buzzer {
+  bool enabled;
   bool playing = false;
+
   unsigned long endMillis;
 
   bool play(unsigned int frequency, unsigned long duration) {
     bool oldPlaying = playing;
 
-    tone(BUZZER_PIN, frequency);
+    if (enabled) tone(BUZZER_PIN, frequency);
     playing = true;
 
     endMillis = millis() + duration;
@@ -24,7 +26,8 @@ namespace Buzzer {
     return oldPlaying;
   }
 
-  void init() {
+  void init(bool enabled) {
+    Buzzer::enabled = enabled;
     pinMode(BUZZER_PIN, OUTPUT);
   }
 
