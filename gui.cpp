@@ -79,30 +79,32 @@ void Screen::setSelection(uint8_t selection) {
   selectionChanged();
 }
 
-void Screen::nextSelection() {
+bool Screen::nextSelection() {
   uint8_t currentSelection = selection;
 
   do {
     selection = (selection + 1) % widgets.size();
 
     if (selection == currentSelection)
-      break;
+      return false;
   } while (!widgets[selection]->selectable());
 
   selectionChanged();
+  return true;
 }
 
-void Screen::previousSelection() {
+bool Screen::previousSelection() {
   uint8_t currentSelection = selection;
 
   do {
     selection = mod(selection - 1, widgets.size());
 
     if (selection == currentSelection)
-      break;
+      return false;
   } while (!widgets[selection]->selectable());
 
   selectionChanged();
+  return true;
 }
 
 void Screen::pressSelection() {
@@ -122,6 +124,9 @@ int Screen::getScroll() {
 }
 
 void Screen::update(double deltaTime) {
+  for (size_t i = 0; i < widgets.size(); ++i)
+    widgets[i]->update();
+
   updateScroll(deltaTime);
 }
 
@@ -129,23 +134,25 @@ void Screen::draw() {
   Display::tft.fillScreen(ST77XX_BLACK);
   uint16_t y = 0;
 
-  for (uint8_t i = 0; i < widgets.size(); ++i) {
+  for (size_t i = 0; i < widgets.size(); ++i) {
     Widgets::Widget* widget = widgets[i];
     Vector2 offset = Vector2(0, y - getScroll());
 
-    switch (widget->horizontalAlignment) {
-      case Widgets::LEFT:
-        offset.x = 0;
-        break;
-      case Widgets::CENTER:
-        offset.x = (Display::tft.width() / 2) - (widget->size.x / 2);
-        break;
-      case Widgets::RIGHT:
-        offset.x = Display::tft.width() - widget->size.x;
-        break;
+    if (!widget->getScrolling()) {
+      switch (widget->horizontalAlignment) {
+        case Widgets::LEFT:
+          offset.x = 0;
+          break;
+        case Widgets::CENTER:
+          offset.x = (Display::tft.width() / 2) - (widget->size.x / 2);
+          break;
+        case Widgets::RIGHT:
+          offset.x = Display::tft.width() - widget->size.x;
+          break;
+      }
     }
     
-    widget->draw(offset, i == selection);
+    widget->draw(offset + widget->getOffset(), i == selection);
     y += widget->size.y + 2;
   }
   
@@ -215,6 +222,42 @@ namespace Widgets {
   Widget* Widget::setTag(std::string tag) {
     this->tag = tag;
     return this;
+  }
+  
+  Vector2 Widget::getOffset() {
+    return offset;
+  }
+
+  bool Widget::getScrolling() {
+    return scrolling;
+  }
+
+  void Widget::update() {
+    updateScrolling();
+  }
+
+  void Widget::updateScrolling() {
+    uint16_t displayWidth = Display::tft.width();
+
+    if (size.x > displayWidth) {
+      double firstScrollDuration = (double)(size.x * 20);
+      double secondScrollDuration = (double)(size.x * 10);
+      
+      unsigned long firstDuration = GUI_SCROLL_WAIT_DURATION + firstScrollDuration;
+      unsigned long totalDuration = firstDuration + (GUI_SCROLL_WAIT_DURATION + secondScrollDuration);
+      
+      double modMillis = (double)(millis() % totalDuration);
+      
+      if (modMillis < firstDuration)
+          offset.x = -std::max<double>(0, modMillis - GUI_SCROLL_WAIT_DURATION) / firstScrollDuration * (size.x - displayWidth);
+      else
+          offset.x = displayWidth - size.x + std::max<double>(0, modMillis - GUI_SCROLL_WAIT_DURATION - firstDuration) / secondScrollDuration * (size.x - displayWidth);
+
+      scrolling = true;
+    } else {
+      offset.x = 0;
+      scrolling = false;
+    }
   }
 
   Widget::Widget() {

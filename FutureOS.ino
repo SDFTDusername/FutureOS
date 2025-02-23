@@ -16,14 +16,21 @@ void setup() {
   Buttons::init();
   Display::init();
 
-  screen.addWidget(new Widgets::CheckBox("CheckBox1"));
-  screen.addWidget(new Widgets::CheckBox("CheckBox2"));
-  screen.addWidget(new Widgets::CheckBox("CheckBox3"));
+  screen.addWidget(new Widgets::Label("Lorem ipsum", Widgets::HorizontalAlignment::LEFT));
+  screen.addWidget(new Widgets::Label("Lorem ipsum", Widgets::HorizontalAlignment::CENTER));
+  screen.addWidget(new Widgets::Label("Lorem ipsum", Widgets::HorizontalAlignment::RIGHT));
+  
+  screen.addWidget(new Widgets::Spacing());
+
+  screen.addWidget(new Widgets::Label("Lorem ipsum dolor sit amet, consectetur adipiscing elit.", Widgets::HorizontalAlignment::LEFT));
+  screen.addWidget(new Widgets::Label("Lorem ipsum dolor sit amet, consectetur adipiscing elit.", Widgets::HorizontalAlignment::CENTER));
+  screen.addWidget(new Widgets::Label("Lorem ipsum dolor sit amet, consectetur adipiscing elit.", Widgets::HorizontalAlignment::RIGHT));
 
   screen.addWidget(new Widgets::Spacing());
 
-  for (int i = 0; i < 10; ++i)
-    screen.addWidget(new Widgets::RadioButton("RadioButton" + std::to_string(i), 0));
+  screen.addWidget(new Widgets::Button("ok", nullptr, Widgets::HorizontalAlignment::CENTER));
+
+  screen.setSelection(8);
 }
 
 void loopStart() {
@@ -40,10 +47,9 @@ void loopEnd() {
 void loop() {
   loopStart();
   
-  if (Buttons::pressed[BUTTON_LS]) {
-    screen.nextSelection();
-    Buzzer::play(1000, 100);
-  }
+  if (Buttons::pressed[BUTTON_LS])
+    if (screen.nextSelection())
+      Buzzer::play(1000, 100);
 
   if (Buttons::pressed[BUTTON_RS]) {
     screen.pressSelection();

@@ -8,6 +8,8 @@
 #include "bitmaps.h"
 #include "utils.h"
 
+#define GUI_SCROLL_WAIT_DURATION 2000
+
 namespace Widgets {
   class Widget;
 }
@@ -35,8 +37,8 @@ class Screen {
     uint8_t getSelection();
     void setSelection(uint8_t selection);
 
-    void nextSelection();
-    void previousSelection();
+    bool nextSelection();
+    bool previousSelection();
 
     void pressSelection();
 
@@ -85,6 +87,7 @@ namespace Widgets {
   class Widget {
     public:
       Vector2 size = Vector2();
+
       HorizontalAlignment horizontalAlignment = LEFT;
 
       std::string getTag();
@@ -92,15 +95,25 @@ namespace Widgets {
 
       virtual WidgetType getType() { return NONE; }
       virtual bool selectable() { return false; }
+
+      Vector2 getOffset();
+      bool getScrolling();
       
+      virtual void update();
       virtual void draw(const Vector2& offset, bool selected = false) {}
+
       virtual void press(::Screen* screen = nullptr) {}
 
       Widget();
     
     protected:
       std::string tag = "";
+
+      Vector2 offset = Vector2();
+      bool scrolling = false;
+
       virtual void updateSize() {}
+      void updateScrolling();
   };
 
   class TextWidget : public Widget {
