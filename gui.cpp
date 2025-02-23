@@ -316,9 +316,8 @@ void Screen::selectionChanged() {
 void Screen::updateTargetScroll() {
   if (!selected)
     return;
-
-  if (scroll == targetScroll)
-    oldScroll = scroll;
+  
+  oldScroll = scroll;
   
   int16_t startY;
   int16_t endY;

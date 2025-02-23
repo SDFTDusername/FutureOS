@@ -42,6 +42,11 @@ void setup() {
     screens.addScreen(nextScreen);
   }, Widgets::HorizontalAlignment::CENTER));
 
+  screen->addWidget(new Widgets::Spacing());
+
+  for (int i = 0; i < 20; ++i)
+    screen->addWidget(new Widgets::RadioButton(std::string("RadioButton") + std::to_string(i + 1), 0));
+
   screen->setSelection(8);
   screens.addScreen(screen);
 }
