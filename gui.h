@@ -3,6 +3,7 @@
 #include <cmath>
 #include <algorithm>
 #include <Array.h>
+#include <sstream>
 #include "display.h"
 #include "vector2.h"
 #include "bitmaps.h"
@@ -40,7 +41,7 @@ class Screens {
     bool nextSelection();
     bool previousSelection();
 
-    void pressSelection();
+    bool pressSelection();
 
     void update(double deltaTime);
     void draw();
@@ -91,7 +92,7 @@ class Screen {
     bool nextSelection();
     bool previousSelection();
 
-    void pressSelection();
+    bool pressSelection();
 
     double getTargetScroll();
     void setTargetScroll(double targetScroll);
@@ -158,7 +159,7 @@ namespace Widgets {
       virtual void update();
       virtual void draw(const Vector2& offset, bool selected = false) {}
 
-      virtual void press(::Screen* screen = nullptr) {}
+      virtual bool press() { return false; }
 
       Widget();
     
@@ -191,9 +192,18 @@ namespace Widgets {
       std::string getText();
       TextWidget* setText(const std::string& text);
 
+      HorizontalAlignment getTextAlignment();
+      TextWidget* setTextAlignment(HorizontalAlignment textAlignment);
+
     protected:
       std::string text = "";
+      HorizontalAlignment textAlignment = LEFT;
+
+      size_t lineCount;
+      size_t largestLineLength;
+
       void updateSize();
+      void drawText(std::string text, int16_t x, int16_t y, const Vector2& size, uint8_t fontSize = 1, uint16_t color = ST77XX_WHITE);
   };
 
   class Label : public TextWidget {
@@ -210,7 +220,7 @@ namespace Widgets {
       bool selectable() { return true; }
       
       void draw(const Vector2& offset, bool selected = false);
-      void press(::Screen* screen = nullptr);
+      bool press();
 
       Button(const std::string& text, FunctionObject<void()> function, HorizontalAlignment horizontalAlignment = LEFT);
       Button(const std::string& text, HorizontalAlignment horizontalAlignment = LEFT);
@@ -232,7 +242,7 @@ namespace Widgets {
       bool selectable() { return true; }
 
       void draw(const Vector2& offset, bool selected = false);
-      void press(::Screen* screen = nullptr);
+      bool press();
 
       CheckBox(const std::string& text, HorizontalAlignment horizontalAlignment = LEFT);
     
@@ -255,7 +265,7 @@ namespace Widgets {
       bool selectable() { return true; }
 
       void draw(const Vector2& offset, bool selected = false);
-      void press(::Screen* screen = nullptr);
+      bool press();
 
       RadioButton(const std::string& text, uint8_t group, HorizontalAlignment horizontalAlignment = LEFT);
     

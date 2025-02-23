@@ -111,9 +111,11 @@ bool Screens::previousSelection() {
   return false;
 }
 
-void Screens::pressSelection() {
+bool Screens::pressSelection() {
   if (screens.size() > 0)
     return screens[screens.size() - 1]->pressSelection();
+  
+  return false;
 }
 
 void Screens::draw() {
@@ -270,9 +272,11 @@ bool Screen::previousSelection() {
   return true;
 }
 
-void Screen::pressSelection() {
+bool Screen::pressSelection() {
   if (selected)
-    widgets[selection]->press(this);
+    return widgets[selection]->press();
+  
+  return false;
 }
 
 double Screen::getTargetScroll() {
@@ -467,19 +471,67 @@ namespace Widgets {
   }
 
   TextWidget* TextWidget::setText(const std::string& text) {
+    lineCount = 0;
+    largestLineLength = 0;
+
+    std::stringstream stream(text);
+    std::string line;
+
+    while (std::getline(stream, line, '\n')) {
+      ++lineCount;
+
+      size_t length = line.size();
+      if (length > largestLineLength)
+        largestLineLength = length;
+    }
+
     this->text = text;
     updateSize();
+
+    return this;
+  }
+
+  HorizontalAlignment TextWidget::getTextAlignment() {
+    return textAlignment;
+  }
+
+  TextWidget* TextWidget::setTextAlignment(HorizontalAlignment textAlignment) {
+    this->textAlignment = textAlignment;
     return this;
   }
 
   void TextWidget::updateSize() {
-    size = Vector2(text.length() * 6, 8);
+    size = Vector2(largestLineLength * 6, lineCount * 8);
+  }
+
+  void TextWidget::drawText(std::string text, int16_t x, int16_t y, const Vector2& size, uint8_t fontSize, uint16_t color) {
+    std::stringstream stream(text);
+    std::string line;
+
+    size_t i = 0;
+    while (std::getline(stream, line, '\n')) {
+      size_t length = line.size();
+
+      switch (textAlignment) {
+        case LEFT:
+          Display::drawText(line, x, (int16_t)(y + i * 8), fontSize, color);
+          break;
+        case CENTER:
+          Display::drawText(line, (int16_t)(x + size.x / 2 - length * 6 / 2 + 0.5), (int16_t)(y + i * 8), fontSize, color);
+          break;
+        case RIGHT:
+          Display::drawText(line, (int16_t)(x + size.x - length * 6 + 0.5), (int16_t)(y + i * 8), fontSize, color);
+          break;
+      }
+      
+      ++i;
+    }
   }
 
   // Label
 
   void Label::draw(const Vector2& offset, bool selected) {
-    Display::drawText(text.c_str(), offset.x, offset.y);
+    drawText(text, offset.x, offset.y, size, 1, ST77XX_WHITE);
   }
 
   Label::Label(const std::string& text, HorizontalAlignment horizontalAlignment) {
@@ -491,20 +543,25 @@ namespace Widgets {
   void Button::draw(const Vector2& offset, bool selected) {
     if (selected) {
       Display::tft.fillRect(offset.x, offset.y, size.x, size.y, ST77XX_WHITE);
-      Display::drawText(text.c_str(), offset.x + 2, offset.y + 2, 1, ST77XX_BLACK);
+      drawText(text, offset.x + 2, offset.y + 2, size - Vector2(4, 4), 1, ST77XX_BLACK);
     } else {
       Display::tft.drawRect(offset.x, offset.y, size.x, size.y, ST77XX_WHITE);
-      Display::drawText(text.c_str(), offset.x + 2, offset.y + 2, 1, ST77XX_WHITE);
+      drawText(text, offset.x + 2, offset.y + 2, size - Vector2(4, 4), 1, ST77XX_WHITE);
     }
   }
 
-  void Button::press(::Screen* screen) {
-    if (functionUsed)
+  bool Button::press() {
+    if (functionUsed) {
       function();
+      return true;
+    }
+
+    return false;
   }
 
   void Button::updateSize() {
-    size = Vector2(text.length() * 6 + 3, 8 + 3);
+    TextWidget::updateSize();
+    size += Vector2(3, 3);
   }
 
   Button::Button(const std::string& text, FunctionObject<void()> function, HorizontalAlignment horizontalAlignment) : TextWidget() {
@@ -540,15 +597,17 @@ namespace Widgets {
     if (selected)
       Display::tft.drawRect(offset.x, offset.y, size.x, size.y, ST77XX_WHITE); // Selection outline
     
-    Display::drawText(text.c_str(), offset.x + 14, offset.y + 3, 1, ST77XX_WHITE); // Text
+    drawText(text, offset.x + 14, offset.y + 3, size - Vector2(14, 1), 1, ST77XX_WHITE); // Text
   }
 
-  void CheckBox::press(Screen* screen) {
+  bool CheckBox::press() {
     setChecked(!getChecked());
+    return true;
   }
 
   void CheckBox::updateSize() {
-    size = Vector2(text.length() * 6 + 15, 8 + 4);
+    TextWidget::updateSize();
+    size += Vector2(15, 4);
   }
 
   CheckBox::CheckBox(const std::string& text, HorizontalAlignment horizontalAlignment) {
@@ -586,25 +645,38 @@ namespace Widgets {
     if (selected)
       Display::tft.drawRect(offset.x, offset.y, size.x, size.y, ST77XX_WHITE); // Selection outline
     
-    Display::drawText(text.c_str(), offset.x + 14, offset.y + 3, 1, ST77XX_WHITE); // Text
+    drawText(text, offset.x + 14, offset.y + 3, size - Vector2(14, 1), 1, ST77XX_WHITE); // Text
   }
 
-  void RadioButton::press(::Screen* screen) {
+  bool RadioButton::press() {
     if (screen == nullptr)
-      return;
+      return false;
 
-    for (uint8_t i = 0; i < screen->getWidgetCount(); ++i) {
+    bool success = false;
+
+    for (size_t i = 0; i < screen->getWidgetCount(); ++i) {
       Widget* widget = screen->getWidget(i);
       if (widget->getType() == RADIO_BUTTON) {
         RadioButton* radioButton = (RadioButton*)widget;
-        if (radioButton->group == group)
-          radioButton->setChecked(widget == this);
+        if (radioButton->group == group) {
+          if (widget == this) {
+            if (!radioButton->getChecked()) {
+              radioButton->setChecked(true);
+              success = true;
+            }
+          } else {
+            radioButton->setChecked(false);
+          }
+        }
       }
     }
+
+    return success;
   }
 
   void RadioButton::updateSize() {
-    size = Vector2(text.length() * 6 + 15, 8 + 4);
+    TextWidget::updateSize();
+    size += Vector2(15, 4);
   }
 
   RadioButton::RadioButton(const std::string& text, uint8_t group, HorizontalAlignment horizontalAlignment) {
