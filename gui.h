@@ -37,6 +37,9 @@ class Screen {
     uint8_t getSelection();
     void setSelection(uint8_t selection);
 
+    bool getSelected();
+    void setSelected(bool selected);
+
     bool nextSelection();
     bool previousSelection();
 
@@ -57,6 +60,7 @@ class Screen {
     Array<Widgets::Widget*, 32> widgets;
 
     uint8_t selection = 0;
+    bool selected = false;
 
     double scroll = 0;
     double oldScroll = 0;

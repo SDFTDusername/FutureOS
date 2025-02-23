@@ -47,11 +47,11 @@ void loopEnd() {
 void loop() {
   loopStart();
   
-  if (Buttons::pressed[BUTTON_LS])
+  if (screen.getSelected() && Buttons::pressed[BUTTON_LS])
     if (screen.nextSelection())
       Buzzer::play(1000, 100);
 
-  if (Buttons::pressed[BUTTON_RS]) {
+  if (screen.getSelected() && Buttons::pressed[BUTTON_RS]) {
     screen.pressSelection();
     Buzzer::play(2000, 100);
   }

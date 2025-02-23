@@ -76,7 +76,18 @@ uint8_t Screen::getSelection() {
 
 void Screen::setSelection(uint8_t selection) {
   this->selection = selection;
+  selected = true;
   selectionChanged();
+}
+
+bool Screen::getSelected() {
+  return selected;
+}
+
+void Screen::setSelected(bool selected) {
+  this->selected = selected;
+  if (!selected)
+    selection = 0;
 }
 
 bool Screen::nextSelection() {
@@ -89,7 +100,9 @@ bool Screen::nextSelection() {
       return false;
   } while (!widgets[selection]->selectable());
 
+  selected = true;
   selectionChanged();
+
   return true;
 }
 
@@ -103,12 +116,15 @@ bool Screen::previousSelection() {
       return false;
   } while (!widgets[selection]->selectable());
 
+  selected = true;
   selectionChanged();
+  
   return true;
 }
 
 void Screen::pressSelection() {
-  widgets[selection]->press(this);
+  if (selected)
+    widgets[selection]->press(this);
 }
 
 double Screen::getTargetScroll() {
@@ -152,7 +168,7 @@ void Screen::draw() {
       }
     }
     
-    widget->draw(offset + widget->getOffset(), i == selection);
+    widget->draw(offset + widget->getOffset(), selected && i == selection);
     y += widget->size.y + 2;
   }
   
@@ -164,6 +180,9 @@ void Screen::selectionChanged() {
 }
 
 void Screen::updateTargetScroll() {
+  if (!selected)
+    return;
+
   if (scroll == targetScroll)
     oldScroll = scroll;
   
