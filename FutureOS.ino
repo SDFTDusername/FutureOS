@@ -12,43 +12,75 @@ int count = 0;
 
 unsigned long startTime;
 
+Screen* appsScreen() {
+  Screen* screen = new Screen;
+
+  screen->addWidget(new Widgets::Label("Apps", Widgets::HorizontalAlignment::CENTER));
+  
+  screen->addWidget(new Widgets::Spacing());
+
+  screen->addWidget(new Widgets::Button("Back", [screen] { screen->close(); }, Widgets::HorizontalAlignment::CENTER));
+
+  screen->addWidget(new Widgets::Spacing());
+
+  screen->addWidget(new Widgets::Button("Timer", Widgets::HorizontalAlignment::CENTER));
+  screen->addWidget(new Widgets::Button("Notepad", Widgets::HorizontalAlignment::CENTER));
+  screen->addWidget(new Widgets::Button("CMD", Widgets::HorizontalAlignment::CENTER));
+  
+  screen->setSelection(2);
+  return screen;
+}
+
+Screen* settingsScreen() {
+  Screen* screen = new Screen;
+
+  screen->addWidget(new Widgets::Label("Settings", Widgets::HorizontalAlignment::CENTER));
+  
+  screen->addWidget(new Widgets::Spacing());
+
+  screen->addWidget(new Widgets::Button("Back", [screen] { screen->close(); }, Widgets::HorizontalAlignment::CENTER));
+
+  screen->addWidget(new Widgets::Spacing());
+
+  screen->addWidget((new Widgets::CheckBox("Enable Buzzer", Widgets::HorizontalAlignment::CENTER))->setChecked(true));
+
+  screen->addWidget(new Widgets::Spacing());
+  
+  screen->addWidget(new Widgets::Label("Display Rotation", Widgets::HorizontalAlignment::CENTER));
+  screen->addWidget((new Widgets::RadioButton("Landscape", 0, Widgets::HorizontalAlignment::CENTER))->setChecked(true));
+  screen->addWidget(new Widgets::RadioButton("Portrait", 0, Widgets::HorizontalAlignment::CENTER));
+  
+  screen->setSelection(2);
+  return screen;
+}
+
+Screen* exitScreen() {
+  Screen* screen = new Screen;
+  screen->addWidget(new Widgets::Label("You may now turn off your FutureBoard.", Widgets::HorizontalAlignment::CENTER));
+  return screen;
+}
+
+Screen* mainScreen() {
+  Screen* screen = new Screen;
+
+  screen->addWidget(new Widgets::Label("FutureOS 0.0.1", Widgets::HorizontalAlignment::CENTER));
+
+  screen->addWidget(new Widgets::Spacing());
+
+  screen->addWidget(new Widgets::Button("Apps", [] { screens.addScreen(appsScreen()); }, Widgets::HorizontalAlignment::CENTER));
+  screen->addWidget(new Widgets::Button("Settings", [] { screens.addScreen(settingsScreen()); }, Widgets::HorizontalAlignment::CENTER));
+  screen->addWidget(new Widgets::Button("Exit", [screen] { screen->change(exitScreen()); }, Widgets::HorizontalAlignment::CENTER));
+  
+  screen->setSelection(2);
+  return screen;
+}
+
 void setup() {
   Buzzer::init();
   Buttons::init();
   Display::init();
 
-  Screen* nextScreen = new Screen();
-  nextScreen->addWidget(new Widgets::Label("this is my new screen do you like it its like really awesome kthxbai"));
-  nextScreen->addWidget(new Widgets::Button("back", [nextScreen] {
-    nextScreen->close(false);
-  }));
-  nextScreen->setSelection(1);
-
-  Screen* screen = new Screen();
-
-  screen->addWidget(new Widgets::Label("Lorem ipsum", Widgets::HorizontalAlignment::LEFT));
-  screen->addWidget(new Widgets::Label("Lorem ipsum", Widgets::HorizontalAlignment::CENTER));
-  screen->addWidget(new Widgets::Label("Lorem ipsum", Widgets::HorizontalAlignment::RIGHT));
-  
-  screen->addWidget(new Widgets::Spacing());
-
-  screen->addWidget(new Widgets::Label("Lorem ipsum dolor sit amet, consectetur adipiscing elit.", Widgets::HorizontalAlignment::LEFT));
-  screen->addWidget(new Widgets::Label("Lorem ipsum dolor sit amet, consectetur adipiscing elit.", Widgets::HorizontalAlignment::CENTER));
-  screen->addWidget(new Widgets::Label("Lorem ipsum dolor sit amet, consectetur adipiscing elit.", Widgets::HorizontalAlignment::RIGHT));
-
-  screen->addWidget(new Widgets::Spacing());
-
-  screen->addWidget(new Widgets::Button("open new screen", [nextScreen] {
-    screens.addScreen(nextScreen);
-  }, Widgets::HorizontalAlignment::CENTER));
-
-  screen->addWidget(new Widgets::Spacing());
-
-  for (int i = 0; i < 20; ++i)
-    screen->addWidget(new Widgets::RadioButton(std::string("RadioButton") + std::to_string(i + 1), 0));
-
-  screen->setSelection(8);
-  screens.addScreen(screen);
+  screens.addScreen(mainScreen());
 }
 
 void loopStart() {

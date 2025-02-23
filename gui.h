@@ -18,6 +18,7 @@ class Screens {
     bool deletePointersOnDeconstruction = true;
 
     void addScreen(Screen* screen);
+    bool changeScreen(Screen* screen, bool deletePointer = true);
 
     bool removeScreen(Screen* screen, bool deletePointer = true);
     bool removeScreenIndex(size_t index, bool deletePointer = true);
@@ -61,6 +62,7 @@ class Screen {
     Screens* screens = nullptr;
 
     void close(bool deletePointer = true);
+    bool change(Screen* screen, bool deletePointer = true);
 
     void addWidget(Widgets::Widget* widget);
 

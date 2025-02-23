@@ -7,6 +7,13 @@ void Screens::addScreen(Screen* screen) {
   screens.push_back(screen);
 }
 
+bool Screens::changeScreen(Screen* screen, bool deletePointer) {
+  bool success = removeScreenIndex(screens.size() - 1, deletePointer);
+  addScreen(screen);
+
+  return success;
+}
+
 bool Screens::removeScreen(Screen* screen, bool deletePointer) {
   size_t index = getScreenIndex(screen);
 
@@ -129,6 +136,13 @@ Screens::~Screens() {
 void Screen::close(bool deletePointer) {
   if (screens != nullptr)
     screens->removeScreen(this, deletePointer);
+}
+
+bool Screen::change(Screen* screen, bool deletePointer) {
+  if (screens != nullptr)
+    return screens->changeScreen(screen, deletePointer);
+
+  return false;
 }
 
 void Screen::addWidget(Widgets::Widget* widget) {
