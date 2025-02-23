@@ -17,6 +17,13 @@ void setup() {
   Buttons::init();
   Display::init();
 
+  Screen* nextScreen = new Screen();
+  nextScreen->addWidget(new Widgets::Label("this is my new screen do you like it its like really awesome kthxbai"));
+  nextScreen->addWidget(new Widgets::Button("back", [nextScreen] {
+    nextScreen->close(false);
+  }));
+  nextScreen->setSelection(1);
+
   Screen* screen = new Screen();
 
   screen->addWidget(new Widgets::Label("Lorem ipsum", Widgets::HorizontalAlignment::LEFT));
@@ -31,12 +38,7 @@ void setup() {
 
   screen->addWidget(new Widgets::Spacing());
 
-  screen->addWidget(new Widgets::Button("open new screen", [] {
-    Screen* nextScreen = new Screen();
-    nextScreen->addWidget(new Widgets::Button("back", [nextScreen] {
-      nextScreen->close();
-    }));
-    nextScreen->setSelection(0);
+  screen->addWidget(new Widgets::Button("open new screen", [nextScreen] {
     screens.addScreen(nextScreen);
   }, Widgets::HorizontalAlignment::CENTER));
 

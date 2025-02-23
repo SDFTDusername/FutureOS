@@ -170,6 +170,20 @@ namespace Widgets {
       void updateScrolling();
   };
 
+  class Spacing : public Widget {
+    public:
+      WidgetType getType() { return SPACING; }
+
+      uint16_t getSpacing();
+      void setSpacing(uint16_t spacing);
+
+      Spacing(uint16_t spacing = 6);
+
+    protected:
+      uint16_t spacing;
+      void updateSize();
+  };
+
   class TextWidget : public Widget {
     public:
       std::string getText();
@@ -177,14 +191,6 @@ namespace Widgets {
 
     protected:
       std::string text = "";
-      void updateSize();
-  };
-
-  class Spacing : public Widget {
-    public:
-      WidgetType getType() { return SPACING; }
-
-    protected:
       void updateSize();
   };
 

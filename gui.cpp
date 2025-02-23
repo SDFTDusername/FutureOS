@@ -427,6 +427,26 @@ namespace Widgets {
     updateSize();
   }
 
+  // Spacing
+
+  uint16_t Spacing::getSpacing() {
+    return spacing;
+  }
+
+  void Spacing::setSpacing(uint16_t spacing) {
+    this->spacing = spacing;
+    updateSize();
+  }
+
+  void Spacing::updateSize() {
+    size = Vector2(Display::tft.width(), spacing);
+  }
+
+  Spacing::Spacing(uint16_t spacing) {
+    this->spacing = spacing;
+    updateSize();
+  }
+
   // TextWidget
 
   std::string TextWidget::getText() {
@@ -441,12 +461,6 @@ namespace Widgets {
 
   void TextWidget::updateSize() {
     size = Vector2(text.length() * 6, 8);
-  }
-
-  // Spacing
-
-  void Spacing::updateSize() {
-    size = Vector2(Display::tft.width(), 6);
   }
 
   // Label
