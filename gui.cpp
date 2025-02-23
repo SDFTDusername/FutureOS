@@ -7,20 +7,21 @@ void Screens::addScreen(Screen* screen) {
   screens.push_back(screen);
 }
 
-bool Screens::removeScreen(Screen* screen) {
+bool Screens::removeScreen(Screen* screen, bool deletePointer) {
   size_t index = getScreenIndex(screen);
 
   if (index == -1)
     return false;
   
-  return removeScreenIndex(index);
+  return removeScreenIndex(index, deletePointer);
 }
 
-bool Screens::removeScreenIndex(size_t index) {
+bool Screens::removeScreenIndex(size_t index, bool deletePointer) {
   if (index < 0 || index >= screens.size())
     return false;
   
-  delete screens[index];
+  if (deletePointer)
+    delete screens[index];
   screens.remove(index);
 
   return true;
@@ -45,9 +46,10 @@ size_t Screens::getScreenCount() {
   return screens.size();
 }
 
-void Screens::clearScreens() {
-  for (size_t i = 0; i < screens.size(); ++i)
-    delete screens[i];
+void Screens::clearScreens(bool deletePointers) {
+  if (deletePointers)
+    for (size_t i = 0; i < screens.size(); ++i)
+      delete screens[i];
   
   screens.clear();
 }
@@ -112,20 +114,21 @@ void Screens::draw() {
     screens[screens.size() - 1]->draw();
 }
 
-Screens::Screens() {
-  
+Screens::Screens(bool deletePointersOnDeconstruction) {
+  this->deletePointersOnDeconstruction = deletePointersOnDeconstruction;
 }
 
 Screens::~Screens() {
-  for (size_t i = 0; i < screens.size(); ++i)
-    delete screens[i];
+  if (deletePointersOnDeconstruction)
+    for (size_t i = 0; i < screens.size(); ++i)
+      delete screens[i];
 }
 
 // Screen
 
-void Screen::close() {
+void Screen::close(bool deletePointer) {
   if (screens != nullptr)
-    screens->removeScreen(this);
+    screens->removeScreen(this, deletePointer);
 }
 
 void Screen::addWidget(Widgets::Widget* widget) {
@@ -134,21 +137,22 @@ void Screen::addWidget(Widgets::Widget* widget) {
   updateTargetScroll();
 }
 
-bool Screen::removeWidget(Widgets::Widget* widget) {
+bool Screen::removeWidget(Widgets::Widget* widget, bool deletePointer) {
   size_t index = getWidgetIndex(widget);
 
   if (index == -1)
     return false;
   
   updateTargetScroll();
-  return removeWidgetIndex(index);
+  return removeWidgetIndex(index, deletePointer);
 }
 
-bool Screen::removeWidgetIndex(size_t index) {
+bool Screen::removeWidgetIndex(size_t index, bool deletePointer) {
   if (index < 0 || index >= widgets.size())
     return false;
   
-  delete widgets[index];
+  if (deletePointer)
+    delete widgets[index];
   widgets.remove(index);
   
   updateTargetScroll();
@@ -191,9 +195,10 @@ size_t Screen::getWidgetCount() {
   return widgets.size();
 }
 
-void Screen::clearWidgets() {
-  for (size_t i = 0; i < widgets.size(); ++i)
-    delete widgets[i];
+void Screen::clearWidgets(bool deletePointers) {
+  if (deletePointers)
+    for (size_t i = 0; i < widgets.size(); ++i)
+      delete widgets[i];
   
   widgets.clear();
   updateTargetScroll();
@@ -352,13 +357,15 @@ void Screen::updateScroll(double deltaTime) {
   }
 }
 
-Screen::Screen() {
+Screen::Screen(bool deletePointersOnDeconstruction) {
+  this->deletePointersOnDeconstruction = deletePointersOnDeconstruction;
   updateTargetScroll();
 }
 
 Screen::~Screen() {
-  for (size_t i = 0; i < widgets.size(); ++i)
-    delete widgets[i];
+  if (deletePointersOnDeconstruction)
+    for (size_t i = 0; i < widgets.size(); ++i)
+      delete widgets[i];
 }
 
 // Widgets
@@ -366,9 +373,9 @@ Screen::~Screen() {
 namespace Widgets {
   // Widget
 
-  void Widget::remove() {
+  void Widget::remove(bool deletePointer) {
     if (screen != nullptr)
-      screen->removeWidget(this);
+      screen->removeWidget(this, deletePointer);
   }
 
   std::string Widget::getTag() {

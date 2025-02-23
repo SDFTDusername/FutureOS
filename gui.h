@@ -15,16 +15,18 @@ class Screen;
 
 class Screens {
   public:
+    bool deletePointersOnDeconstruction = true;
+
     void addScreen(Screen* screen);
 
-    bool removeScreen(Screen* screen);
-    bool removeScreenIndex(size_t index);
+    bool removeScreen(Screen* screen, bool deletePointer = true);
+    bool removeScreenIndex(size_t index, bool deletePointer = true);
 
     size_t getScreenIndex(Screen* screen);
     Screen* getScreen(size_t index);
 
     size_t getScreenCount();
-    void clearScreens();
+    void clearScreens(bool deletePointers = true);
 
     Screen* getCurrentScreen();
 
@@ -42,7 +44,7 @@ class Screens {
     void update(double deltaTime);
     void draw();
 
-    Screens();
+    Screens(bool deletePointersOnDeconstruction = true);
     ~Screens();
   
   private:
@@ -55,14 +57,15 @@ namespace Widgets {
 
 class Screen {
   public:
+    bool deletePointersOnDeconstruction = true;
     Screens* screens = nullptr;
 
-    void close();
+    void close(bool deletePointer = true);
 
     void addWidget(Widgets::Widget* widget);
 
-    bool removeWidget(Widgets::Widget* widget);
-    bool removeWidgetIndex(size_t index);
+    bool removeWidget(Widgets::Widget* widget, bool deletePointer = true);
+    bool removeWidgetIndex(size_t index, bool deletePointer = true);
 
     size_t getWidgetIndex(Widgets::Widget* widget);
 
@@ -75,7 +78,7 @@ class Screen {
     Widgets::Widget* getWidgetByTag(std::string tag);
 
     size_t getWidgetCount();
-    void clearWidgets();
+    void clearWidgets(bool deletePointers = true);
 
     size_t getSelection();
     void setSelection(size_t selection);
@@ -96,7 +99,7 @@ class Screen {
     void update(double deltaTime);
     void draw();
 
-    Screen();
+    Screen(bool deletePointersOnDeconstruction = true);
     ~Screen();
   
   private:
@@ -142,7 +145,7 @@ namespace Widgets {
       std::string getTag();
       Widget* setTag(std::string tag);
 
-      void remove();
+      void remove(bool deletePointer = true);
 
       virtual WidgetType getType() { return NONE; }
       virtual bool selectable() { return false; }
