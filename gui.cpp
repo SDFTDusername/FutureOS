@@ -1,12 +1,141 @@
 #include "gui.h"
 
+// Screens
+
+void Screens::addScreen(Screen* screen) {
+  screen->screens = this;
+  screens.push_back(screen);
+}
+
+bool Screens::removeScreen(Screen* screen) {
+  size_t index = getScreenIndex(screen);
+
+  if (index == -1)
+    return false;
+  
+  return removeScreenIndex(index);
+}
+
+bool Screens::removeScreenIndex(size_t index) {
+  if (index < 0 || index >= screens.size())
+    return false;
+  
+  delete screens[index];
+  screens.remove(index);
+
+  return true;
+}
+
+size_t Screens::getScreenIndex(Screen* screen) {
+  for (size_t i = 0; i < screens.size(); ++i)
+    if (screens[i] == screen)
+      return i;
+
+  return -1;
+}
+
+Screen* Screens::getScreen(size_t index) {
+  if (index < 0 || index >= screens.size())
+    return nullptr;
+  
+  return screens[index];
+}
+
+size_t Screens::getScreenCount() {
+  return screens.size();
+}
+
+void Screens::clearScreens() {
+  for (size_t i = 0; i < screens.size(); ++i)
+    delete screens[i];
+  
+  screens.clear();
+}
+
+void Screens::update(double deltaTime) {
+  if (screens.size() > 0)
+    screens[screens.size() - 1]->update(deltaTime);
+}
+
+Screen* Screens::getCurrentScreen() {
+  if (screens.size() > 0)
+    return screens[screens.size() - 1];
+  
+  return nullptr;
+}
+
+size_t Screens::getSelection() {
+  if (screens.size() > 0)
+    return screens[screens.size() - 1]->getSelection();
+  
+  return -1;
+}
+
+void Screens::setSelection(size_t selection) {
+  if (screens.size() > 0)
+    screens[screens.size() - 1]->setSelection(selection);
+}
+
+bool Screens::getSelected() {
+  if (screens.size() > 0)
+    return screens[screens.size() - 1]->getSelected();
+  
+  return false;
+}
+
+void Screens::setSelected(bool selected) {
+  if (screens.size() > 0)
+    screens[screens.size() - 1]->setSelected(selected);
+}
+
+bool Screens::nextSelection() {
+  if (screens.size() > 0)
+    return screens[screens.size() - 1]->nextSelection();
+  
+  return false;
+}
+
+bool Screens::previousSelection() {
+  if (screens.size() > 0)
+    return screens[screens.size() - 1]->previousSelection();
+  
+  return false;
+}
+
+void Screens::pressSelection() {
+  if (screens.size() > 0)
+    return screens[screens.size() - 1]->pressSelection();
+}
+
+void Screens::draw() {
+  if (screens.size() > 0)
+    screens[screens.size() - 1]->draw();
+}
+
+Screens::Screens() {
+  
+}
+
+Screens::~Screens() {
+  for (size_t i = 0; i < screens.size(); ++i)
+    delete screens[i];
+}
+
+// Screen
+
+void Screen::close() {
+  if (screens != nullptr)
+    screens->removeScreen(this);
+}
+
 void Screen::addWidget(Widgets::Widget* widget) {
+  widget->screen = this;
   widgets.push_back(widget);
   updateTargetScroll();
 }
 
 bool Screen::removeWidget(Widgets::Widget* widget) {
-  int16_t index = getWidgetIndex(widget);
+  size_t index = getWidgetIndex(widget);
 
   if (index == -1)
     return false;
@@ -15,7 +144,7 @@ bool Screen::removeWidget(Widgets::Widget* widget) {
   return removeWidgetIndex(index);
 }
 
-bool Screen::removeWidgetIndex(const uint8_t& index) {
+bool Screen::removeWidgetIndex(size_t index) {
   if (index < 0 || index >= widgets.size())
     return false;
   
@@ -27,23 +156,23 @@ bool Screen::removeWidgetIndex(const uint8_t& index) {
   return true;
 }
 
-int16_t Screen::getWidgetIndex(Widgets::Widget* widget) {
-  for (uint8_t i = 0; i < widgets.size(); ++i)
+size_t Screen::getWidgetIndex(Widgets::Widget* widget) {
+  for (size_t i = 0; i < widgets.size(); ++i)
     if (widgets[i] == widget)
       return i;
 
   return -1;
 }
 
-Widgets::Widget* Screen::getWidget(const uint8_t& index) {
+Widgets::Widget* Screen::getWidget(size_t index) {
   if (index < 0 || index >= widgets.size())
     return nullptr;
   
   return widgets[index];
 }
 
-int16_t Screen::getWidgetIndexByTag(std::string tag) {
-  for (uint8_t i = 0; i < widgets.size(); ++i)
+size_t Screen::getWidgetIndexByTag(std::string tag) {
+  for (size_t i = 0; i < widgets.size(); ++i)
     if (widgets[i]->getTag() == tag)
       return i;
 
@@ -51,30 +180,30 @@ int16_t Screen::getWidgetIndexByTag(std::string tag) {
 }
 
 Widgets::Widget* Screen::getWidgetByTag(std::string tag) {
-  for (uint8_t i = 0; i < widgets.size(); ++i)
+  for (size_t i = 0; i < widgets.size(); ++i)
     if (widgets[i]->getTag() == tag)
       return widgets[i];
 
   return nullptr;
 }
 
-uint8_t Screen::getWidgetCount() {
+size_t Screen::getWidgetCount() {
   return widgets.size();
 }
 
 void Screen::clearWidgets() {
-  for (uint8_t i = 0; i < widgets.size(); ++i)
+  for (size_t i = 0; i < widgets.size(); ++i)
     delete widgets[i];
   
   widgets.clear();
   updateTargetScroll();
 }
 
-uint8_t Screen::getSelection() {
+size_t Screen::getSelection() {
   return selection;
 }
 
-void Screen::setSelection(uint8_t selection) {
+void Screen::setSelection(size_t selection) {
   this->selection = selection;
   selected = true;
   selectionChanged();
@@ -91,7 +220,7 @@ void Screen::setSelected(bool selected) {
 }
 
 bool Screen::nextSelection() {
-  uint8_t currentSelection = selection;
+  size_t currentSelection = selection;
 
   do {
     selection = (selection + 1) % widgets.size();
@@ -107,7 +236,7 @@ bool Screen::nextSelection() {
 }
 
 bool Screen::previousSelection() {
-  uint8_t currentSelection = selection;
+  size_t currentSelection = selection;
 
   do {
     selection = mod(selection - 1, widgets.size());
@@ -228,12 +357,20 @@ Screen::Screen() {
 }
 
 Screen::~Screen() {
-  for (uint8_t i = 0; i < widgets.size(); ++i)
+  for (size_t i = 0; i < widgets.size(); ++i)
     delete widgets[i];
 }
 
+// Widgets
+
 namespace Widgets {
   // Widget
+
+  void Widget::remove() {
+    if (screen != nullptr)
+      screen->removeWidget(this);
+  }
+
   std::string Widget::getTag() {
     return tag;
   }
@@ -328,17 +465,24 @@ namespace Widgets {
   }
 
   void Button::press(::Screen* screen) {
-    if (functionPointer != nullptr)
-      functionPointer();
+    if (functionUsed)
+      function();
   }
 
   void Button::updateSize() {
     size = Vector2(text.length() * 6 + 3, 8 + 3);
   }
 
-  Button::Button(const std::string& text, void (*functionPointer)(void), HorizontalAlignment horizontalAlignment) : TextWidget() {
+  Button::Button(const std::string& text, FunctionObject<void()> function, HorizontalAlignment horizontalAlignment) : TextWidget() {
+    this->function = function;
+    functionUsed = true;
     this->horizontalAlignment = horizontalAlignment;
-    this->functionPointer = functionPointer;
+    setText(text);
+  }
+
+  Button::Button(const std::string& text, HorizontalAlignment horizontalAlignment) : TextWidget() {
+    functionUsed = false;
+    this->horizontalAlignment = horizontalAlignment;
     setText(text);
   }
 

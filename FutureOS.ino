@@ -3,8 +3,9 @@
 #include "buzzer.h"
 #include "buttons.h"
 #include "gui.h"
+#include "function_objects.h"
 
-Screen screen = Screen();
+Screens screens = Screens();
 
 double deltaTime = 0;
 int count = 0;
@@ -16,21 +17,31 @@ void setup() {
   Buttons::init();
   Display::init();
 
-  screen.addWidget(new Widgets::Label("Lorem ipsum", Widgets::HorizontalAlignment::LEFT));
-  screen.addWidget(new Widgets::Label("Lorem ipsum", Widgets::HorizontalAlignment::CENTER));
-  screen.addWidget(new Widgets::Label("Lorem ipsum", Widgets::HorizontalAlignment::RIGHT));
+  Screen* screen = new Screen();
+
+  screen->addWidget(new Widgets::Label("Lorem ipsum", Widgets::HorizontalAlignment::LEFT));
+  screen->addWidget(new Widgets::Label("Lorem ipsum", Widgets::HorizontalAlignment::CENTER));
+  screen->addWidget(new Widgets::Label("Lorem ipsum", Widgets::HorizontalAlignment::RIGHT));
   
-  screen.addWidget(new Widgets::Spacing());
+  screen->addWidget(new Widgets::Spacing());
 
-  screen.addWidget(new Widgets::Label("Lorem ipsum dolor sit amet, consectetur adipiscing elit.", Widgets::HorizontalAlignment::LEFT));
-  screen.addWidget(new Widgets::Label("Lorem ipsum dolor sit amet, consectetur adipiscing elit.", Widgets::HorizontalAlignment::CENTER));
-  screen.addWidget(new Widgets::Label("Lorem ipsum dolor sit amet, consectetur adipiscing elit.", Widgets::HorizontalAlignment::RIGHT));
+  screen->addWidget(new Widgets::Label("Lorem ipsum dolor sit amet, consectetur adipiscing elit.", Widgets::HorizontalAlignment::LEFT));
+  screen->addWidget(new Widgets::Label("Lorem ipsum dolor sit amet, consectetur adipiscing elit.", Widgets::HorizontalAlignment::CENTER));
+  screen->addWidget(new Widgets::Label("Lorem ipsum dolor sit amet, consectetur adipiscing elit.", Widgets::HorizontalAlignment::RIGHT));
 
-  screen.addWidget(new Widgets::Spacing());
+  screen->addWidget(new Widgets::Spacing());
 
-  screen.addWidget(new Widgets::Button("ok", nullptr, Widgets::HorizontalAlignment::CENTER));
+  screen->addWidget(new Widgets::Button("open new screen", [] {
+    Screen* nextScreen = new Screen();
+    nextScreen->addWidget(new Widgets::Button("back", [nextScreen] {
+      nextScreen->close();
+    }));
+    nextScreen->setSelection(0);
+    screens.addScreen(nextScreen);
+  }, Widgets::HorizontalAlignment::CENTER));
 
-  screen.setSelection(8);
+  screen->setSelection(8);
+  screens.addScreen(screen);
 }
 
 void loopStart() {
@@ -47,17 +58,17 @@ void loopEnd() {
 void loop() {
   loopStart();
   
-  if (screen.getSelected() && Buttons::pressed[BUTTON_LS])
-    if (screen.nextSelection())
+  if (screens.getSelected() && Buttons::pressed[BUTTON_LS])
+    if (screens.nextSelection())
       Buzzer::play(1000, 100);
 
-  if (screen.getSelected() && Buttons::pressed[BUTTON_RS]) {
-    screen.pressSelection();
+  if (screens.getSelected() && Buttons::pressed[BUTTON_RS]) {
+    screens.pressSelection();
     Buzzer::play(2000, 100);
   }
 
-  screen.update(deltaTime);
-  screen.draw();
+  screens.update(deltaTime);
+  screens.draw();
 
   loopEnd();
 }

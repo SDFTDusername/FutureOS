@@ -7,8 +7,47 @@
 #include "vector2.h"
 #include "bitmaps.h"
 #include "utils.h"
+#include "function_objects.h"
 
 #define GUI_SCROLL_WAIT_DURATION 2000
+
+class Screen;
+
+class Screens {
+  public:
+    void addScreen(Screen* screen);
+
+    bool removeScreen(Screen* screen);
+    bool removeScreenIndex(size_t index);
+
+    size_t getScreenIndex(Screen* screen);
+    Screen* getScreen(size_t index);
+
+    size_t getScreenCount();
+    void clearScreens();
+
+    Screen* getCurrentScreen();
+
+    size_t getSelection();
+    void setSelection(size_t selection);
+
+    bool getSelected();
+    void setSelected(bool selected);
+
+    bool nextSelection();
+    bool previousSelection();
+
+    void pressSelection();
+
+    void update(double deltaTime);
+    void draw();
+
+    Screens();
+    ~Screens();
+  
+  private:
+    Array<Screen*, 32> screens;
+};
 
 namespace Widgets {
   class Widget;
@@ -16,26 +55,30 @@ namespace Widgets {
 
 class Screen {
   public:
+    Screens* screens = nullptr;
+
+    void close();
+
     void addWidget(Widgets::Widget* widget);
 
     bool removeWidget(Widgets::Widget* widget);
-    bool removeWidgetIndex(const uint8_t& index);
+    bool removeWidgetIndex(size_t index);
 
-    int16_t getWidgetIndex(Widgets::Widget* widget);
+    size_t getWidgetIndex(Widgets::Widget* widget);
 
-    template <typename T> inline T* getWidget(const uint8_t index) { return (T*)getWidget(index); }
-    Widgets::Widget* getWidget(const uint8_t& index);
+    template <typename T> inline T* getWidget(size_t index) { return (T*)getWidget(index); }
+    Widgets::Widget* getWidget(size_t index);
 
-    int16_t getWidgetIndexByTag(std::string tag);
+    size_t getWidgetIndexByTag(std::string tag);
 
     template <typename T> inline T* getWidgetByTag(std::string tag) { return (T*)getWidgetByTag(tag); }
     Widgets::Widget* getWidgetByTag(std::string tag);
 
-    uint8_t getWidgetCount();
+    size_t getWidgetCount();
     void clearWidgets();
 
-    uint8_t getSelection();
-    void setSelection(uint8_t selection);
+    size_t getSelection();
+    void setSelection(size_t selection);
 
     bool getSelected();
     void setSelected(bool selected);
@@ -59,7 +102,7 @@ class Screen {
   private:
     Array<Widgets::Widget*, 32> widgets;
 
-    uint8_t selection = 0;
+    size_t selection = 0;
     bool selected = false;
 
     double scroll = 0;
@@ -90,12 +133,16 @@ namespace Widgets {
 
   class Widget {
     public:
+      Screen* screen = nullptr;
+
       Vector2 size = Vector2();
 
       HorizontalAlignment horizontalAlignment = LEFT;
 
       std::string getTag();
       Widget* setTag(std::string tag);
+
+      void remove();
 
       virtual WidgetType getType() { return NONE; }
       virtual bool selectable() { return false; }
@@ -148,18 +195,21 @@ namespace Widgets {
 
   class Button : public TextWidget {
     public:
-      void (*functionPointer)(void) = nullptr;
-
       WidgetType getType() { return BUTTON; }
       bool selectable() { return true; }
       
       void draw(const Vector2& offset, bool selected = false);
       void press(::Screen* screen = nullptr);
 
-      Button(const std::string& text, void (*functionPointer)(void) = nullptr, HorizontalAlignment horizontalAlignment = LEFT);
+      Button(const std::string& text, FunctionObject<void()> function, HorizontalAlignment horizontalAlignment = LEFT);
+      Button(const std::string& text, HorizontalAlignment horizontalAlignment = LEFT);
     
     protected:
       void updateSize();
+    
+    private:
+      FunctionObject<void()> function;
+      bool functionUsed;
   };
 
   class CheckBox : public TextWidget {

@@ -14,4 +14,4 @@ namespace Buzzer {
 
   void init(bool enabled = true);
   bool update(); // Returns true if the buzzer was stopped
-};
+}
