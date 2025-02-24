@@ -3,14 +3,75 @@
 #include "buzzer.h"
 #include "buttons.h"
 #include "gui.h"
+#include "color.h"
+#include "lights.h"
 #include "function_objects.h"
 
 Screens screens = Screens();
 
 double deltaTime = 0;
-int count = 0;
-
 unsigned long startTime;
+
+int flashlightEnabled = 0;
+
+std::string getFlashlightText() {
+  if (flashlightEnabled == 0)
+    return "Light: Off";
+  else if (flashlightEnabled == 1)
+    return "Light: Red";
+  else if (flashlightEnabled == 2)
+    return "Light: Green";
+  else if (flashlightEnabled == 3)
+    return "Light: Blue";
+  else if (flashlightEnabled == 4)
+    return "Light: Yellow";
+  else if (flashlightEnabled == 5)
+    return "Light: Cyan";
+  else if (flashlightEnabled == 6)
+    return "Light: Pink";
+  else if (flashlightEnabled == 7)
+    return "Light: White";
+  
+  return "Light: ";
+}
+
+Screen* flashlightScreen() {
+  Screen* screen = new Screen;
+
+  screen->addWidget(new Widgets::Label("Flashlight", Widgets::HorizontalAlignment::CENTER));
+  
+  screen->addWidget(new Widgets::Spacing());
+
+  screen->addWidget(new Widgets::Button("Back", [screen] { screen->close(); }, Widgets::HorizontalAlignment::CENTER));
+
+  screen->addWidget((new Widgets::Button(getFlashlightText(), [screen] {
+    ++flashlightEnabled;
+    if (flashlightEnabled > 7) flashlightEnabled = 0;
+
+    Widgets::Button* flashlightButton = screen->getWidgetByTag<Widgets::Button>("flashlight");
+    flashlightButton->setText(getFlashlightText());
+
+    if (flashlightEnabled == 0)
+      Lights::clear(true);
+    else if (flashlightEnabled == 1)
+      Lights::setAllPixelColors(Color(255, 0, 0), true);
+    else if (flashlightEnabled == 2)
+      Lights::setAllPixelColors(Color(0, 255, 0), true);
+    else if (flashlightEnabled == 3)
+      Lights::setAllPixelColors(Color(0, 0, 255), true);
+    else if (flashlightEnabled == 4)
+      Lights::setAllPixelColors(Color(255, 255, 0), true);
+    else if (flashlightEnabled == 5)
+      Lights::setAllPixelColors(Color(0, 255, 255), true);
+    else if (flashlightEnabled == 6)
+      Lights::setAllPixelColors(Color(255, 0, 255), true);
+    else if (flashlightEnabled == 7)
+      Lights::setAllPixelColors(Color(255, 255, 255), true);
+  }, Widgets::HorizontalAlignment::CENTER))->setTag("flashlight"));
+  
+  screen->setSelection(2);
+  return screen;
+}
 
 Screen* appsScreen() {
   Screen* screen = new Screen;
@@ -23,9 +84,7 @@ Screen* appsScreen() {
 
   screen->addWidget(new Widgets::Spacing());
 
-  screen->addWidget(new Widgets::Button("Timer", Widgets::HorizontalAlignment::CENTER));
-  screen->addWidget(new Widgets::Button("Notepad", Widgets::HorizontalAlignment::CENTER));
-  screen->addWidget(new Widgets::Button("CMD", Widgets::HorizontalAlignment::CENTER));
+  screen->addWidget(new Widgets::Button("Flashlight", [] { screens.addScreen(flashlightScreen()); }, Widgets::HorizontalAlignment::CENTER));
   
   screen->setSelection(2);
   return screen;
@@ -79,6 +138,7 @@ void setup() {
   Buzzer::init();
   Buttons::init();
   Display::init();
+  Lights::init();
 
   screens.addScreen(mainScreen());
 }
