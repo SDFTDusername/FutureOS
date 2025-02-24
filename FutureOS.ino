@@ -34,21 +34,21 @@ Screen* appsScreen() {
 Screen* settingsScreen() {
   Screen* screen = new Screen;
 
-  screen->addWidget(new Widgets::Label("Settings", Widgets::CENTER));
+  screen->addWidget(new Widgets::Label("Settings", Widgets::HorizontalAlignment::CENTER));
   
   screen->addWidget(new Widgets::Spacing());
 
-  screen->addWidget(new Widgets::Button("Back", [screen] { screen->close(); }, Widgets::CENTER));
+  screen->addWidget(new Widgets::Button("Back", [screen] { screen->close(); }, Widgets::HorizontalAlignment::CENTER));
 
   screen->addWidget(new Widgets::Spacing());
 
-  screen->addWidget((new Widgets::CheckBox("Enable Buzzer", Widgets::CENTER))->setChecked(true));
+  screen->addWidget((new Widgets::CheckBox("Enable Buzzer", Widgets::HorizontalAlignment::CENTER))->setChecked(true));
 
   screen->addWidget(new Widgets::Spacing());
   
-  screen->addWidget(new Widgets::Label("Display Rotation", Widgets::CENTER));
-  screen->addWidget((new Widgets::RadioButton("Landscape", 0, Widgets::CENTER))->setChecked(true));
-  screen->addWidget(new Widgets::RadioButton("Portrait", 0, Widgets::CENTER));
+  screen->addWidget(new Widgets::Label("Display Rotation", Widgets::HorizontalAlignment::CENTER));
+  screen->addWidget((new Widgets::RadioButton("Landscape", 0, Widgets::HorizontalAlignment::CENTER))->setChecked(true));
+  screen->addWidget(new Widgets::RadioButton("Portrait", 0, Widgets::HorizontalAlignment::CENTER));
   
   screen->setSelection(2);
   return screen;
@@ -56,20 +56,20 @@ Screen* settingsScreen() {
 
 Screen* exitScreen() {
   Screen* screen = new Screen;
-  screen->addWidget((new Widgets::Label("You may now turn off\nyour FutureBoard.", Widgets::CENTER))->setTextAlignment(Widgets::CENTER));
+  screen->addWidget((new Widgets::Label("You may now turn off\nyour FutureBoard.", Widgets::HorizontalAlignment::CENTER))->setTextAlignment(Widgets::TextAlignment::CENTER));
   return screen;
 }
 
 Screen* mainScreen() {
   Screen* screen = new Screen;
 
-  screen->addWidget(new Widgets::Label("FutureOS 0.0.1", Widgets::CENTER));
+  screen->addWidget(new Widgets::Label("FutureOS 0.0.1", Widgets::HorizontalAlignment::CENTER));
 
   screen->addWidget(new Widgets::Spacing());
 
-  screen->addWidget(new Widgets::Button("Apps", [] { screens.addScreen(appsScreen()); }, Widgets::CENTER));
-  screen->addWidget(new Widgets::Button("Settings", [] { screens.addScreen(settingsScreen()); }, Widgets::CENTER));
-  screen->addWidget(new Widgets::Button("Exit", [screen] { screen->change(exitScreen()); }, Widgets::CENTER));
+  screen->addWidget(new Widgets::Button("Apps", [] { screens.addScreen(appsScreen()); }, Widgets::HorizontalAlignment::CENTER));
+  screen->addWidget(new Widgets::Button("Settings", [] { screens.addScreen(settingsScreen()); }, Widgets::HorizontalAlignment::CENTER));
+  screen->addWidget(new Widgets::Button("Exit", [screen] { screen->change(exitScreen()); }, Widgets::HorizontalAlignment::CENTER));
   
   screen->setSelection(2);
   return screen;

@@ -308,13 +308,13 @@ void Screen::draw() {
 
     if (!widget->getScrolling()) {
       switch (widget->horizontalAlignment) {
-        case Widgets::LEFT:
+        case Widgets::HorizontalAlignment::LEFT:
           offset.x = 0;
           break;
-        case Widgets::CENTER:
+        case Widgets::HorizontalAlignment::CENTER:
           offset.x = (Display::tft.width() / 2) - (widget->size.x / 2);
           break;
-        case Widgets::RIGHT:
+        case Widgets::HorizontalAlignment::RIGHT:
           offset.x = Display::tft.width() - widget->size.x;
           break;
       }
@@ -491,11 +491,11 @@ namespace Widgets {
     return this;
   }
 
-  HorizontalAlignment TextWidget::getTextAlignment() {
+  TextAlignment TextWidget::getTextAlignment() {
     return textAlignment;
   }
 
-  TextWidget* TextWidget::setTextAlignment(HorizontalAlignment textAlignment) {
+  TextWidget* TextWidget::setTextAlignment(TextAlignment textAlignment) {
     this->textAlignment = textAlignment;
     return this;
   }
@@ -513,13 +513,13 @@ namespace Widgets {
       size_t length = line.size();
 
       switch (textAlignment) {
-        case LEFT:
+        case TextAlignment::LEFT:
           Display::drawText(line, x, (int16_t)(y + i * 8), fontSize, color);
           break;
-        case CENTER:
+        case TextAlignment::CENTER:
           Display::drawText(line, (int16_t)(x + size.x / 2 - length * 6 / 2 + 0.5), (int16_t)(y + i * 8), fontSize, color);
           break;
-        case RIGHT:
+        case TextAlignment::RIGHT:
           Display::drawText(line, (int16_t)(x + size.x - length * 6 + 0.5), (int16_t)(y + i * 8), fontSize, color);
           break;
       }
@@ -656,7 +656,7 @@ namespace Widgets {
 
     for (size_t i = 0; i < screen->getWidgetCount(); ++i) {
       Widget* widget = screen->getWidget(i);
-      if (widget->getType() == RADIO_BUTTON) {
+      if (widget->getType() == WidgetType::RADIO_BUTTON) {
         RadioButton* radioButton = (RadioButton*)widget;
         if (radioButton->group == group) {
           if (widget == this) {

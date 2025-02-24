@@ -122,13 +122,19 @@ class Screen {
 };
 
 namespace Widgets {
-  enum HorizontalAlignment {
+  enum class HorizontalAlignment {
     LEFT,
     CENTER,
     RIGHT
   };
 
-  enum WidgetType {
+  enum class TextAlignment {
+    LEFT,
+    CENTER,
+    RIGHT
+  };
+
+  enum class WidgetType {
     NONE,
     SPACING,
     LABEL,
@@ -143,14 +149,14 @@ namespace Widgets {
 
       Vector2 size = Vector2();
 
-      HorizontalAlignment horizontalAlignment = LEFT;
+      HorizontalAlignment horizontalAlignment = HorizontalAlignment::LEFT;
 
       std::string getTag();
       Widget* setTag(std::string tag);
 
       void remove(bool deletePointer = true);
 
-      virtual WidgetType getType() { return NONE; }
+      virtual WidgetType getType() { return WidgetType::NONE; }
       virtual bool selectable() { return false; }
 
       Vector2 getOffset();
@@ -175,7 +181,7 @@ namespace Widgets {
 
   class Spacing : public Widget {
     public:
-      WidgetType getType() { return SPACING; }
+      WidgetType getType() { return WidgetType::SPACING; }
 
       uint16_t getSpacing();
       void setSpacing(uint16_t spacing);
@@ -192,12 +198,12 @@ namespace Widgets {
       std::string getText();
       TextWidget* setText(const std::string& text);
 
-      HorizontalAlignment getTextAlignment();
-      TextWidget* setTextAlignment(HorizontalAlignment textAlignment);
+      TextAlignment getTextAlignment();
+      TextWidget* setTextAlignment(TextAlignment textAlignment);
 
     protected:
       std::string text = "";
-      HorizontalAlignment textAlignment = LEFT;
+      TextAlignment textAlignment = TextAlignment::LEFT;
 
       size_t lineCount;
       size_t largestLineLength;
@@ -208,22 +214,22 @@ namespace Widgets {
 
   class Label : public TextWidget {
     public:
-      WidgetType getType() { return LABEL; }
+      WidgetType getType() { return WidgetType::LABEL; }
 
       void draw(const Vector2& offset, bool selected = false);
-      Label(const std::string& text, HorizontalAlignment horizontalAlignment = LEFT);
+      Label(const std::string& text, HorizontalAlignment horizontalAlignment = HorizontalAlignment::LEFT);
   };
 
   class Button : public TextWidget {
     public:
-      WidgetType getType() { return BUTTON; }
+      WidgetType getType() { return WidgetType::BUTTON; }
       bool selectable() { return true; }
       
       void draw(const Vector2& offset, bool selected = false);
       bool press();
 
-      Button(const std::string& text, FunctionObject<void()> function, HorizontalAlignment horizontalAlignment = LEFT);
-      Button(const std::string& text, HorizontalAlignment horizontalAlignment = LEFT);
+      Button(const std::string& text, FunctionObject<void()> function, HorizontalAlignment horizontalAlignment = HorizontalAlignment::LEFT);
+      Button(const std::string& text, HorizontalAlignment horizontalAlignment = HorizontalAlignment::LEFT);
     
     protected:
       void updateSize();
@@ -238,13 +244,13 @@ namespace Widgets {
       bool getChecked();
       CheckBox* setChecked(bool checked);
 
-      WidgetType getType() { return CHECK_BOX; }
+      WidgetType getType() { return WidgetType::CHECK_BOX; }
       bool selectable() { return true; }
 
       void draw(const Vector2& offset, bool selected = false);
       bool press();
 
-      CheckBox(const std::string& text, HorizontalAlignment horizontalAlignment = LEFT);
+      CheckBox(const std::string& text, HorizontalAlignment horizontalAlignment = HorizontalAlignment::LEFT);
     
     protected:
       void updateSize();
@@ -261,13 +267,13 @@ namespace Widgets {
       uint8_t getGroup();
       RadioButton* setGroup(uint8_t group);
 
-      WidgetType getType() { return RADIO_BUTTON; }
+      WidgetType getType() { return WidgetType::RADIO_BUTTON; }
       bool selectable() { return true; }
 
       void draw(const Vector2& offset, bool selected = false);
       bool press();
 
-      RadioButton(const std::string& text, uint8_t group, HorizontalAlignment horizontalAlignment = LEFT);
+      RadioButton(const std::string& text, uint8_t group, HorizontalAlignment horizontalAlignment = HorizontalAlignment::LEFT);
     
     protected:
       void updateSize();
