@@ -444,26 +444,6 @@ namespace Widgets {
     updateSize();
   }
 
-  // Spacing
-
-  uint16_t Spacing::getSpacing() {
-    return spacing;
-  }
-
-  void Spacing::setSpacing(uint16_t spacing) {
-    this->spacing = spacing;
-    updateSize();
-  }
-
-  void Spacing::updateSize() {
-    size = Vector2(Display::tft.width(), spacing);
-  }
-
-  Spacing::Spacing(uint16_t spacing) {
-    this->spacing = spacing;
-    updateSize();
-  }
-
   // TextWidget
 
   std::string TextWidget::getText() {
@@ -528,6 +508,45 @@ namespace Widgets {
     }
   }
 
+  // InteractableWidget
+
+  bool InteractableWidget::hasPressedFunction() {
+    return pressedFunctionUsed;
+  }
+
+  FunctionObject<void()> InteractableWidget::getPressedFunction() {
+    return pressedFunction;
+  }
+
+  InteractableWidget* InteractableWidget::setPressedFunction(FunctionObject<void()> pressedFunction) {
+    this->pressedFunction = pressedFunction;
+    pressedFunctionUsed = true;
+  }
+
+  InteractableWidget* InteractableWidget::removePressedFunction() {
+    pressedFunctionUsed = false;
+  }
+
+  // Spacing
+
+  uint16_t Spacing::getSpacing() {
+    return spacing;
+  }
+
+  void Spacing::setSpacing(uint16_t spacing) {
+    this->spacing = spacing;
+    updateSize();
+  }
+
+  void Spacing::updateSize() {
+    size = Vector2(Display::tft.width(), spacing);
+  }
+
+  Spacing::Spacing(uint16_t spacing) {
+    this->spacing = spacing;
+    updateSize();
+  }
+
   // Label
 
   void Label::draw(const Vector2& offset, bool selected) {
@@ -551,8 +570,8 @@ namespace Widgets {
   }
 
   bool Button::press() {
-    if (functionUsed) {
-      function();
+    if (pressedFunctionUsed) {
+      pressedFunction();
       return true;
     }
 
@@ -564,15 +583,14 @@ namespace Widgets {
     size += Vector2(3, 3);
   }
 
-  Button::Button(const std::string& text, FunctionObject<void()> function, HorizontalAlignment horizontalAlignment) : TextWidget() {
-    this->function = function;
-    functionUsed = true;
+  Button::Button(const std::string& text, FunctionObject<void()> pressedFunction, HorizontalAlignment horizontalAlignment) : TextWidget() {
+    setPressedFunction(pressedFunction);
     this->horizontalAlignment = horizontalAlignment;
     setText(text);
   }
 
   Button::Button(const std::string& text, HorizontalAlignment horizontalAlignment) : TextWidget() {
-    functionUsed = false;
+    removePressedFunction();
     this->horizontalAlignment = horizontalAlignment;
     setText(text);
   }
@@ -602,6 +620,8 @@ namespace Widgets {
 
   bool CheckBox::press() {
     setChecked(!getChecked());
+    if (pressedFunctionUsed)
+      pressedFunction();
     return true;
   }
 
@@ -610,7 +630,15 @@ namespace Widgets {
     size += Vector2(15, 4);
   }
 
+  CheckBox::CheckBox(const std::string& text, FunctionObject<void()> pressedFunction, HorizontalAlignment horizontalAlignment) {
+    setPressedFunction(pressedFunction);
+    this->horizontalAlignment = horizontalAlignment;
+    setChecked(false);
+    setText(text);
+  }
+
   CheckBox::CheckBox(const std::string& text, HorizontalAlignment horizontalAlignment) {
+    removePressedFunction();
     this->horizontalAlignment = horizontalAlignment;
     setChecked(false);
     setText(text);
@@ -657,7 +685,7 @@ namespace Widgets {
     for (size_t i = 0; i < screen->getWidgetCount(); ++i) {
       Widget* widget = screen->getWidget(i);
       if (widget->getType() == WidgetType::RADIO_BUTTON) {
-        RadioButton* radioButton = (RadioButton*)widget;
+        RadioButton* radioButton = dynamic_cast<RadioButton*>(widget);
         if (radioButton->group == group) {
           if (widget == this) {
             if (!radioButton->getChecked()) {
@@ -671,7 +699,13 @@ namespace Widgets {
       }
     }
 
-    return success;
+    if (success) {
+      if (pressedFunctionUsed)
+        pressedFunction();
+      return true;
+    }
+
+    return false;
   }
 
   void RadioButton::updateSize() {
@@ -679,7 +713,16 @@ namespace Widgets {
     size += Vector2(15, 4);
   }
 
+  RadioButton::RadioButton(const std::string& text, uint8_t group, FunctionObject<void()> pressedFunction, HorizontalAlignment horizontalAlignment) {
+    setPressedFunction(pressedFunction);
+    this->horizontalAlignment = horizontalAlignment;
+    setChecked(false);
+    setGroup(group);
+    setText(text);
+  }
+
   RadioButton::RadioButton(const std::string& text, uint8_t group, HorizontalAlignment horizontalAlignment) {
+    removePressedFunction();
     this->horizontalAlignment = horizontalAlignment;
     setChecked(false);
     setGroup(group);

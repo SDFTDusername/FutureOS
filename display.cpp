@@ -16,8 +16,8 @@ namespace Display {
     drawText(text.c_str(), x, y, size, color);
   }
 
-  void init() {
+  void init(uint8_t rotation) {
     tft.initR(INITR_BLACKTAB);
-    tft.setRotation(3);
+    tft.setRotation(rotation);
   }
 }

@@ -20,5 +20,5 @@ namespace Display {
   void drawText(const char* text, int16_t x, int16_t y, uint8_t size = 1, uint16_t color = ST77XX_WHITE);
   void drawText(const std::string& text, int16_t x, int16_t y, uint8_t size = 1, uint16_t color = ST77XX_WHITE);
 
-  void init();
+  void init(uint8_t rotation = 3);
 }

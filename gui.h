@@ -72,12 +72,12 @@ class Screen {
 
     size_t getWidgetIndex(Widgets::Widget* widget);
 
-    template <typename T> inline T* getWidget(size_t index) { return (T*)getWidget(index); }
+    template <typename T> inline T* getWidget(size_t index) { return dynamic_cast<T*>(getWidget(index)); }
     Widgets::Widget* getWidget(size_t index);
 
     size_t getWidgetIndexByTag(std::string tag);
 
-    template <typename T> inline T* getWidgetByTag(std::string tag) { return (T*)getWidgetByTag(tag); }
+    template <typename T> inline T* getWidgetByTag(std::string tag) { return dynamic_cast<T*>(getWidgetByTag(tag)); }
     Widgets::Widget* getWidgetByTag(std::string tag);
 
     size_t getWidgetCount();
@@ -168,6 +168,7 @@ namespace Widgets {
       virtual bool press() { return false; }
 
       Widget();
+      virtual ~Widget() = default;
     
     protected:
       std::string tag = "";
@@ -179,21 +180,7 @@ namespace Widgets {
       void updateScrolling();
   };
 
-  class Spacing : public Widget {
-    public:
-      WidgetType getType() { return WidgetType::SPACING; }
-
-      uint16_t getSpacing();
-      void setSpacing(uint16_t spacing);
-
-      Spacing(uint16_t spacing = 6);
-
-    protected:
-      uint16_t spacing;
-      void updateSize();
-  };
-
-  class TextWidget : public Widget {
+  class TextWidget : virtual public Widget {
     public:
       std::string getText();
       TextWidget* setText(const std::string& text);
@@ -212,6 +199,33 @@ namespace Widgets {
       void drawText(std::string text, int16_t x, int16_t y, const Vector2& size, uint8_t fontSize = 1, uint16_t color = ST77XX_WHITE);
   };
 
+  class InteractableWidget : virtual public Widget {
+    public:
+      bool hasPressedFunction();
+      FunctionObject<void()> getPressedFunction();
+
+      InteractableWidget* setPressedFunction(FunctionObject<void()> pressedFunction);
+      InteractableWidget* removePressedFunction();
+    
+    protected:
+      FunctionObject<void()> pressedFunction;
+      bool pressedFunctionUsed;
+  };
+
+  class Spacing : public Widget {
+    public:
+      WidgetType getType() { return WidgetType::SPACING; }
+
+      uint16_t getSpacing();
+      void setSpacing(uint16_t spacing);
+
+      Spacing(uint16_t spacing = 6);
+
+    protected:
+      uint16_t spacing;
+      void updateSize();
+  };
+
   class Label : public TextWidget {
     public:
       WidgetType getType() { return WidgetType::LABEL; }
@@ -220,7 +234,7 @@ namespace Widgets {
       Label(const std::string& text, HorizontalAlignment horizontalAlignment = HorizontalAlignment::LEFT);
   };
 
-  class Button : public TextWidget {
+  class Button : public TextWidget, public InteractableWidget {
     public:
       WidgetType getType() { return WidgetType::BUTTON; }
       bool selectable() { return true; }
@@ -228,18 +242,14 @@ namespace Widgets {
       void draw(const Vector2& offset, bool selected = false);
       bool press();
 
-      Button(const std::string& text, FunctionObject<void()> function, HorizontalAlignment horizontalAlignment = HorizontalAlignment::LEFT);
+      Button(const std::string& text, FunctionObject<void()> pressedFunction, HorizontalAlignment horizontalAlignment = HorizontalAlignment::LEFT);
       Button(const std::string& text, HorizontalAlignment horizontalAlignment = HorizontalAlignment::LEFT);
     
     protected:
       void updateSize();
-    
-    private:
-      FunctionObject<void()> function;
-      bool functionUsed;
   };
 
-  class CheckBox : public TextWidget {
+  class CheckBox : public TextWidget, public InteractableWidget {
     public:
       bool getChecked();
       CheckBox* setChecked(bool checked);
@@ -250,6 +260,7 @@ namespace Widgets {
       void draw(const Vector2& offset, bool selected = false);
       bool press();
 
+      CheckBox(const std::string& text, FunctionObject<void()> pressedFunction, HorizontalAlignment horizontalAlignment = HorizontalAlignment::LEFT);
       CheckBox(const std::string& text, HorizontalAlignment horizontalAlignment = HorizontalAlignment::LEFT);
     
     protected:
@@ -259,7 +270,7 @@ namespace Widgets {
       bool checked = false;
   };
 
-  class RadioButton : public TextWidget {
+  class RadioButton : public TextWidget, public InteractableWidget {
     public:
       bool getChecked();
       RadioButton* setChecked(bool checked);
@@ -273,6 +284,7 @@ namespace Widgets {
       void draw(const Vector2& offset, bool selected = false);
       bool press();
 
+      RadioButton(const std::string& text, uint8_t group, FunctionObject<void()> pressedFunction, HorizontalAlignment horizontalAlignment = HorizontalAlignment::LEFT);
       RadioButton(const std::string& text, uint8_t group, HorizontalAlignment horizontalAlignment = HorizontalAlignment::LEFT);
     
     protected:
@@ -281,6 +293,9 @@ namespace Widgets {
     private:
       bool checked = false;
       uint8_t group = 0;
+      
+      FunctionObject<void()> function;
+      bool functionUsed;
   };
 
   /*
