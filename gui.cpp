@@ -203,6 +203,38 @@ Widgets::Widget* Screen::getWidgetByTag(std::string tag) {
   for (size_t i = 0; i < widgets.size(); ++i)
     if (widgets[i]->getTag() == tag)
       return widgets[i];
+}
+
+size_t Screen::getChosenRadioButtonIndex(size_t group) {
+  size_t index = 0;
+
+  for (size_t i = 0; i < widgets.size(); ++i) {
+    Widgets::Widget* widget = widgets[i];
+
+    if (widget->getType() == Widgets::WidgetType::RADIO_BUTTON) {
+      Widgets::RadioButton* radioButton = (Widgets::RadioButton*)widget;
+
+      if (radioButton->getGroup() == group && radioButton->getChecked())
+        return index;
+      
+      ++index;
+    }
+  }
+
+  return -1;
+}
+
+Widgets::RadioButton* Screen::getChosenRadioButton(size_t group) {
+  for (size_t i = 0; i < widgets.size(); ++i) {
+    Widgets::Widget* widget = widgets[i];
+
+    if (widget->getType() == Widgets::WidgetType::RADIO_BUTTON) {
+      Widgets::RadioButton* radioButton = (Widgets::RadioButton*)widget;
+      
+      if (radioButton->getGroup() == group && radioButton->getChecked())
+        return radioButton;
+    }
+  }
 
   return nullptr;
 }
@@ -627,11 +659,11 @@ namespace Widgets {
     return this;
   }
 
-  uint8_t RadioButton::getGroup() {
+  size_t RadioButton::getGroup() {
     return group;
   }
 
-  RadioButton* RadioButton::setGroup(uint8_t group) {
+  RadioButton* RadioButton::setGroup(size_t group) {
     this->group = group;
     return this;
   }
@@ -679,7 +711,7 @@ namespace Widgets {
     size += Vector2(15, 4);
   }
 
-  RadioButton::RadioButton(const std::string& text, uint8_t group, HorizontalAlignment horizontalAlignment) {
+  RadioButton::RadioButton(const std::string& text, size_t group, HorizontalAlignment horizontalAlignment) {
     this->horizontalAlignment = horizontalAlignment;
     setChecked(false);
     setGroup(group);

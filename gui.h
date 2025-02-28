@@ -55,6 +55,7 @@ class Screens {
 
 namespace Widgets {
   class Widget;
+  class RadioButton;
 }
 
 class Screen {
@@ -79,6 +80,9 @@ class Screen {
 
     template <typename T> inline T* getWidgetByTag(std::string tag) { return (T*)getWidgetByTag(tag); }
     Widgets::Widget* getWidgetByTag(std::string tag);
+
+    size_t getChosenRadioButtonIndex(size_t group);
+    Widgets::RadioButton* getChosenRadioButton(size_t group);
 
     size_t getWidgetCount();
     void clearWidgets(bool deletePointers = true);
@@ -264,8 +268,8 @@ namespace Widgets {
       bool getChecked();
       RadioButton* setChecked(bool checked);
 
-      uint8_t getGroup();
-      RadioButton* setGroup(uint8_t group);
+      size_t getGroup();
+      RadioButton* setGroup(size_t group);
 
       WidgetType getType() { return WidgetType::RADIO_BUTTON; }
       bool selectable() { return true; }
@@ -273,14 +277,14 @@ namespace Widgets {
       void draw(const Vector2& offset, bool selected = false);
       bool press();
 
-      RadioButton(const std::string& text, uint8_t group, HorizontalAlignment horizontalAlignment = HorizontalAlignment::LEFT);
+      RadioButton(const std::string& text, size_t group, HorizontalAlignment horizontalAlignment = HorizontalAlignment::LEFT);
     
     protected:
       void updateSize();
 
     private:
       bool checked = false;
-      uint8_t group = 0;
+      size_t group = 0;
   };
 
   /*

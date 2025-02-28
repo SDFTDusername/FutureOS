@@ -12,27 +12,34 @@ Screens screens = Screens();
 double deltaTime = 0;
 unsigned long startTime;
 
-int flashlightEnabled = 0;
+uint8_t flashlightState = 0;
+uint8_t displayRotation = 3;
+
+void initDisplay() {
+  Display::init(displayRotation);
+}
 
 std::string getFlashlightText() {
-  if (flashlightEnabled == 0)
-    return "Light: Off";
-  else if (flashlightEnabled == 1)
-    return "Light: Red";
-  else if (flashlightEnabled == 2)
-    return "Light: Green";
-  else if (flashlightEnabled == 3)
-    return "Light: Blue";
-  else if (flashlightEnabled == 4)
-    return "Light: Yellow";
-  else if (flashlightEnabled == 5)
-    return "Light: Cyan";
-  else if (flashlightEnabled == 6)
-    return "Light: Pink";
-  else if (flashlightEnabled == 7)
-    return "Light: White";
-  
-  return "Light: ";
+  switch (flashlightState) {
+    case 0:
+      return "Light: Off";
+    case 1:
+      return "Light: Red";
+    case 2:
+      return "Light: Green";
+    case 3:
+      return "Light: Blue";
+    case 4:
+      return "Light: Yellow";
+    case 5:
+      return "Light: Cyan";
+    case 6:
+      return "Light: Pink";
+    case 7:
+      return "Light: White";
+    default:
+      return "Light:";
+  }
 }
 
 Screen* flashlightScreen() {
@@ -45,28 +52,41 @@ Screen* flashlightScreen() {
   screen->addWidget(new Widgets::Button("Back", [screen] { screen->close(); }, Widgets::HorizontalAlignment::CENTER));
 
   screen->addWidget((new Widgets::Button(getFlashlightText(), [screen] {
-    ++flashlightEnabled;
-    if (flashlightEnabled > 7) flashlightEnabled = 0;
+    ++flashlightState;
+    if (flashlightState > 7) flashlightState = 0;
 
     Widgets::Button* flashlightButton = screen->getWidgetByTag<Widgets::Button>("flashlight");
     flashlightButton->setText(getFlashlightText());
 
-    if (flashlightEnabled == 0)
-      Lights::clear(true);
-    else if (flashlightEnabled == 1)
-      Lights::setAllPixelColors(Color(255, 0, 0), true);
-    else if (flashlightEnabled == 2)
-      Lights::setAllPixelColors(Color(0, 255, 0), true);
-    else if (flashlightEnabled == 3)
-      Lights::setAllPixelColors(Color(0, 0, 255), true);
-    else if (flashlightEnabled == 4)
-      Lights::setAllPixelColors(Color(255, 255, 0), true);
-    else if (flashlightEnabled == 5)
-      Lights::setAllPixelColors(Color(0, 255, 255), true);
-    else if (flashlightEnabled == 6)
-      Lights::setAllPixelColors(Color(255, 0, 255), true);
-    else if (flashlightEnabled == 7)
-      Lights::setAllPixelColors(Color(255, 255, 255), true);
+    switch (flashlightState) {
+      case 0:
+        Lights::clear(true);
+        break;
+      case 1:
+        Lights::setAllPixelColors(Color(255, 0, 0), true);
+        break;
+      case 2:
+        Lights::setAllPixelColors(Color(0, 255, 0), true);
+        break;
+      case 3:
+        Lights::setAllPixelColors(Color(0, 0, 255), true);
+        break;
+      case 4:
+        Lights::setAllPixelColors(Color(255, 255, 0), true);
+        break;
+      case 5:
+        Lights::setAllPixelColors(Color(0, 255, 255), true);
+        break;
+      case 6:
+        Lights::setAllPixelColors(Color(255, 0, 255), true);
+        break;
+      case 7:
+        Lights::setAllPixelColors(Color(255, 255, 255), true);
+        break;
+      default:
+        Lights::clear(true);
+        break;
+    }
   }, Widgets::HorizontalAlignment::CENTER))->setTag("flashlight"));
   
   screen->setSelection(2);
@@ -101,13 +121,41 @@ Screen* settingsScreen() {
 
   screen->addWidget(new Widgets::Spacing());
 
-  screen->addWidget((new Widgets::CheckBox("Enable Buzzer", Widgets::HorizontalAlignment::CENTER))->setChecked(true));
+  screen->addWidget((new Widgets::CheckBox("Enable Buzzer", Widgets::HorizontalAlignment::CENTER))->setChecked(Buzzer::enabled)->setTag("enableBuzzer"));
 
   screen->addWidget(new Widgets::Spacing());
   
   screen->addWidget(new Widgets::Label("Display Rotation", Widgets::HorizontalAlignment::CENTER));
-  screen->addWidget((new Widgets::RadioButton("Landscape", 0, Widgets::HorizontalAlignment::CENTER))->setChecked(true));
-  screen->addWidget(new Widgets::RadioButton("Portrait", 0, Widgets::HorizontalAlignment::CENTER));
+  screen->addWidget((new Widgets::RadioButton("Landscape", 0, Widgets::HorizontalAlignment::CENTER))->setChecked(displayRotation == 3));
+  screen->addWidget((new Widgets::RadioButton("Portrait", 0, Widgets::HorizontalAlignment::CENTER))->setChecked(displayRotation == 2));
+  screen->addWidget((new Widgets::RadioButton("Landscape (Flipped)", 0, Widgets::HorizontalAlignment::CENTER))->setChecked(displayRotation == 1));
+  screen->addWidget((new Widgets::RadioButton("Portrait (Flipped)", 0, Widgets::HorizontalAlignment::CENTER))->setChecked(displayRotation == 0));
+
+  screen->addWidget(new Widgets::Spacing());
+
+  screen->addWidget(new Widgets::Button("Apply", [screen] {
+    Buzzer::enabled = screen->getWidgetByTag<Widgets::CheckBox>("enableBuzzer")->getChecked();
+
+    uint8_t oldDisplayRotation = displayRotation;
+
+    switch (screen->getChosenRadioButtonIndex(0)) {
+      case 0:
+        displayRotation = 3;
+        break;
+      case 1:
+        displayRotation = 2;
+        break;
+      case 2:
+        displayRotation = 1;
+        break;
+      case 3:
+        displayRotation = 0;
+        break;
+    }
+
+    if (displayRotation != oldDisplayRotation)
+      initDisplay();
+  }, Widgets::HorizontalAlignment::CENTER));
   
   screen->setSelection(2);
   return screen;
@@ -135,9 +183,9 @@ Screen* mainScreen() {
 }
 
 void setup() {
-  Buzzer::init();
+  Buzzer::init(true);
   Buttons::init();
-  Display::init();
+  initDisplay();
   Lights::init();
 
   screens.addScreen(mainScreen());
